@@ -17,6 +17,7 @@ Lenovo 小新 Pad Pro 12.7 (TB371FC / SM8250 / kona) 的 **4.19.325 内核 + Lin
 
 > boot 镜像 SHA-256：`db159369cfc0e44a7f3cb635fc92b88c08191bb0f0510675a774c83361761bf9`
 > 完整包 SHA-256：`0d89a4fd9b4de6c835bea2eeac939985a3c2af8d7e329dbd19056ba8899c2748`
+
 ## 这个包能做什么
 
 - 让 [Droidspaces](https://droidspaces.org) 在这台平板上跑完整 Linux 容器（Alpine/Debian…，
