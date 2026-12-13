@@ -1,0 +1,65 @@
+# Kernel config delta: baseline (4.19.325, untouched) -> Droidspaces-adapted
+# Only these options differ; both configs otherwise identical.
+
+980d979
+< # CONFIG_CGROUP_NET_PRIO is not set
+1817d1815
+< # CONFIG_IP6_NF_NAT is not set
+1819a1818
+> # CONFIG_IP6_NF_TARGET_NPT is not set
+2370a2370,2396
+> # CONFIG_NFT_CHAIN_NAT_IPV4 is not set
+> # CONFIG_NFT_CHAIN_NAT_IPV6 is not set
+> # CONFIG_NFT_CHAIN_ROUTE_IPV4 is not set
+> # CONFIG_NFT_CHAIN_ROUTE_IPV6 is not set
+> # CONFIG_NFT_COMPAT is not set
+> # CONFIG_NFT_CONNLIMIT is not set
+> # CONFIG_NFT_COUNTER is not set
+> # CONFIG_NFT_CT is not set
+> # CONFIG_NFT_DUP_IPV4 is not set
+> # CONFIG_NFT_DUP_IPV6 is not set
+> # CONFIG_NFT_FIB_IPV4 is not set
+> # CONFIG_NFT_FIB_IPV6 is not set
+> # CONFIG_NFT_HASH is not set
+> # CONFIG_NFT_LIMIT is not set
+> # CONFIG_NFT_LOG is not set
+> # CONFIG_NFT_MASQ is not set
+> # CONFIG_NFT_NAT is not set
+> # CONFIG_NFT_NUMGEN is not set
+> # CONFIG_NFT_OBJREF is not set
+> # CONFIG_NFT_OSF is not set
+> # CONFIG_NFT_QUEUE is not set
+> # CONFIG_NFT_QUOTA is not set
+> # CONFIG_NFT_REDIR is not set
+> # CONFIG_NFT_REJECT is not set
+> # CONFIG_NFT_SOCKET is not set
+> # CONFIG_NFT_TPROXY is not set
+> # CONFIG_NFT_TUNNEL is not set
+2376a2403
+> # CONFIG_NF_FLOW_TABLE is not set
+2379c2406,2409
+< # CONFIG_NF_TABLES is not set
+---
+> # CONFIG_NF_TABLES_ARP is not set
+> # CONFIG_NF_TABLES_BRIDGE is not set
+> # CONFIG_NF_TABLES_NETDEV is not set
+> # CONFIG_NF_TABLES_SET is not set
+3418d3447
+< # CONFIG_SYSVIPC is not set
+4449a4479
+> CONFIG_CGROUP_NET_PRIO=y
+5015a5046
+> CONFIG_IP6_NF_NAT=y
+5016a5048
+> CONFIG_IP6_NF_TARGET_MASQUERADE=y
+5444a5477
+> CONFIG_NF_NAT_MASQUERADE_IPV6=y
+5456a5490,5493
+> CONFIG_NF_TABLES=y
+> CONFIG_NF_TABLES_INET=y
+> CONFIG_NF_TABLES_IPV4=y
+> CONFIG_NF_TABLES_IPV6=y
+5914a5952,5954
+> CONFIG_SYSVIPC=y
+> CONFIG_SYSVIPC_COMPAT=y
+> CONFIG_SYSVIPC_SYSCTL=y
