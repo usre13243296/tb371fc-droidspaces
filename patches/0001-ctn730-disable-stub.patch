@@ -1,0 +1,61 @@
+From: TB371FC Droidspaces kernel v1.0
+Subject: [PATCH] disable CTN730 stylus WLC driver, provide stubs
+
+--- a/drivers/misc/Makefile	2026-12-13 16:42:01.446908165 +0800
++++ b/drivers/misc/Makefile	2026-12-13 16:42:01.446932169 +0800
+@@ -78,6 +78,9 @@
+ obj-$(CONFIG_FPR_FPC)		+= fpr_FingerprintCard/
+ ## obj-$(CONFIG_HW_BOOT_INFO)    += bootinfo.o
+ obj-$(CONFIG_NFC_NXP_CTN730)	+=ctn730/
++ifeq ($(CONFIG_NFC_NXP_CTN730),)
++obj-y	+= ctn730_stub.o
++endif
+ obj-y                           += qrc/
+ obj-$(CONFIG_KINECTICS_XR_NORDIC) += kxrctrl/
+ obj-$(CONFIG_HQHARDWARE_INFO) += huaqinhardware_info/
+--- /dev/null	2026-12-13 16:41:50.743982770 +0800
++++ b/drivers/misc/ctn730_stub.c	2026-12-13 16:42:01.450653012 +0800
+@@ -0,0 +1,43 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Stubs for the optional NXP CTN730 stylus wireless-charging/pairing driver.
++ *
++ * Built when CONFIG_NFC_NXP_CTN730=n so the touchscreen drivers (goodix,
++ * nt36532) still link. Semantics match "no CTN730 present":
++ *   is_stylus_attached()       -> 0
++ *   check_tp_state()           -> 1 (same fallback the real driver uses when
++ *                                     it has no i2c client)
++ *   notifier register/unregister are no-ops and never notify.
++ *
++ * Stylus drawing itself is handled by the touch controller (NVTCapacitivePen),
++ * not by this chip; only pairing/charging/battery reporting is lost.
++ */
++#include <linux/module.h>
++#include <linux/notifier.h>
++
++int check_tp_state(unsigned long enable)
++{
++	(void)enable;
++	return 1;
++}
++EXPORT_SYMBOL(check_tp_state);
++
++int ctn730_notifier_register(struct notifier_block *nb)
++{
++	(void)nb;
++	return 0;
++}
++EXPORT_SYMBOL(ctn730_notifier_register);
++
++int ctn730_notifier_unregister(struct notifier_block *nb)
++{
++	(void)nb;
++	return 0;
++}
++EXPORT_SYMBOL(ctn730_notifier_unregister);
++
++int is_stylus_attached(void)
++{
++	return 0;
++}
++EXPORT_SYMBOL(is_stylus_attached);
