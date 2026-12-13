@@ -1,4 +1,4 @@
-# TB371FC Droidspaces Kernel — v1.0
+﻿# TB371FC Droidspaces Kernel — v1.0
 
 Lenovo 小新 Pad Pro 12.7 (TB371FC / SM8250 / kona) 的 **4.19.325 内核 + Linux 容器支持**
 预编译 boot 镜像与可复现构建方法。
@@ -6,6 +6,17 @@ Lenovo 小新 Pad Pro 12.7 (TB371FC / SM8250 / kona) 的 **4.19.325 内核 + Lin
 > 只适用于 **Lenovo TB371FC**，且固件为 `TB371FC_CN_OPEN_USER_Q00028.1_U_ZUI_16.0.474_ST_241129`
 > （ZUI 16.0.474）。刷错机型/固件可能无法开机。请先读 [INSTALL.md](INSTALL.md) 的兼容性检查。
 
+## 下载
+
+| 文件 | 说明 | 链接 |
+|---|---|---|
+| `boot-nopen-variantD.img` | 预编译 boot 镜像（96 MiB，可直接刷 `boot_b`） | [下载](https://github.com/usre13243296/tb371fc-droidspaces/releases/download/v1.0/boot-nopen-variantD.img) |
+| `Image-4.19.325-perf+.img` | 裸内核（自行 repack 用） | [下载](https://github.com/usre13243296/tb371fc-droidspaces/releases/download/v1.0/Image-4.19.325-perf%2B.img) |
+| `tb371fc-droidspaces-v1.0.zip` | 完整包（镜像 + 文档 + 脚本 + 补丁） | [下载](https://github.com/usre13243296/tb371fc-droidspaces/releases/download/v1.0/tb371fc-droidspaces-v1.0.zip) |
+| `SHA256SUMS.txt` | 资产校验和 | [下载](https://github.com/usre13243296/tb371fc-droidspaces/releases/download/v1.0/SHA256SUMS.txt) |
+
+> boot 镜像 SHA-256：`db159369cfc0e44a7f3cb635fc92b88c08191bb0f0510675a774c83361761bf9`
+> 完整包 SHA-256：`0d89a4fd9b4de6c835bea2eeac939985a3c2af8d7e329dbd19056ba8899c2748`
 ## 这个包能做什么
 
 - 让 [Droidspaces](https://droidspaces.org) 在这台平板上跑完整 Linux 容器（Alpine/Debian…，
