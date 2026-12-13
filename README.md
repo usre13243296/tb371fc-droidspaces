@@ -1,4 +1,4 @@
-﻿# TB371FC Droidspaces Kernel — v1.0
+# TB371FC Droidspaces Kernel — v1.0
 
 Lenovo 小新 Pad Pro 12.7 (TB371FC / SM8250 / kona) 的 **4.19.325 内核 + Linux 容器支持**
 预编译 boot 镜像与可复现构建方法。
