@@ -1,3 +1,5 @@
+> **v1.1 起推荐 APatch Root**：请先看 [ROOT-GUIDE.md](ROOT-GUIDE.md)（解锁 BL → APatch → 刷本包）。本文档其余部分偏 v1.0 的 Magisk 安装流程。
+
 # 安装指南（新手向）
 
 > 本文假定你有一台 **Lenovo TB371FC**（小新 Pad Pro 12.7 2023，SM8250），
