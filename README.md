@@ -49,8 +49,25 @@ Lenovo 小新 Pad Pro 12.7 (TB371FC / SM8250 / kona) 的 **4.19.325 内核 + Lin
 | [APATCH-MIGRATION.md](APATCH-MIGRATION.md) | 本机 Magisk → KernelSU 失败 → APatch 的完整迁移记录 |
 | [COMPATIBILITY.md](COMPATIBILITY.md) | 设备/固件范围、已验证/未验证 |
 | [INCIDENT-pen-suspend.md](INCIDENT-pen-suspend.md) | 手写笔反复重连 + 无法息屏 的定位与取舍 |
+| [INCIDENT-ark-context-menu-hang.md](INCIDENT-ark-context-menu-hang.md) | Dolphin 右键卡死 1–2 分钟：Ark / Kerfuffle / QProcess 根因与修复 |
+| [DEBUG-METHODOLOGY.md](DEBUG-METHODOLOGY.md) | 容器 Linux 桌面“右键/菜单卡死”的分层定位方法论 |
 | [NOTICE.md](NOTICE.md) | 许可、来源、GPL 合规 |
 | [POST.md](POST.md) | 可直接发布的正文（旧版，发布 v1.1 时可参考） |
+
+## 桌面问题：Dolphin 右键卡死（Debian KDE / Ark）
+
+如果 Dolphin 右键长时间无响应（约 1–2 分钟）、鼠标转圈，且桌面空白处右键正常，这不是内核或输入驱动问题：
+Ark 的右键插件在同步执行 `ldd` 探测 liblzo，而本环境的 Qt QProcess 等不到子进程退出通知。
+
+- 根因与实测：[INCIDENT-ark-context-menu-hang.md](INCIDENT-ark-context-menu-hang.md)
+- 通用定位方法：[DEBUG-METHODOLOGY.md](DEBUG-METHODOLOGY.md)
+- 修复脚本（容器内 root 运行，带 SHA 校验、备份和回滚）：
+
+```bash
+python3 scripts/tb371fc-fix-ark-lzo.py status
+python3 scripts/tb371fc-fix-ark-lzo.py apply
+pkill -x dolphin
+```
 
 ## 已知取舍（务必看）
 
