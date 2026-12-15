@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-15 — 桌面修复：Dolphin / Ark 右键卡死
+
+- 定位：Dolphin 右键加载 Ark 的 compress/extract KFileItemAction 插件，触发
+  `Kerfuffle::PluginManager::libarchiveHasLzo()` 同步执行 `ldd`；Qt 6.8.2 的 QProcess
+  等不到子进程退出通知（`ldd` 变僵尸），右键被阻塞 1–2 分钟。实测与内核无关。
+- 修复：`libarchiveHasLzo()` 改为直接返回 false（本机 libarchive 未链接 liblzo），恢复
+  Ark 的压缩/解压右键菜单；脚本 `scripts/tb371fc-fix-ark-lzo.py`（SHA 校验/备份/revert）。
+- 新增 `INCIDENT-ark-context-menu-hang.md`、`DEBUG-METHODOLOGY.md`、`scripts/uinput_mouse.c`。
+
 ## v1.1 — 2026-12-15
 
 Root 迁移到 **APatch（KernelPatch 0.14.0）**。
