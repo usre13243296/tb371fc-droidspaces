@@ -1,29 +1,33 @@
 # Changelog
 
+## v1.1 — 2026-12-15
+
+Root 迁移到 **APatch（KernelPatch 0.14.0）**。
+
+### 新增
+
+- `images/boot-APatch-4.19.325.img`：我们自己的 4.19.325-perf+ 内核（variant D）+ 原厂 ramdisk +
+  KernelPatch 0.14.0。超级密钥（临时）`droidspaces123`。
+- `images/boot-pure-4.19.325.img`：纯净 boot（同内核、原厂 ramdisk，无 root），供自行 APatch 修补。
+- `ROOT-GUIDE.md`：解锁 BL → APatch root → 刷本包的完整指南。
+- `APATCH-MIGRATION.md`：Magisk → KernelSU（失败）→ APatch 的迁移记录。
+- `scripts/apatch-grant.sh`、`scripts/apatch-anland-setup.sh`：APatch 授权与 SELinux 规则模块脚本。
+- `dl/apatch/APatch-11307.apk`：APatch 管理器（官方文件）。
+
+### 变更
+
+- 推荐 Root 方案由 Magisk 改为 APatch（社区内核树 v2.3 已放弃 KernelSU）。
+- 说明：解锁 BL 后**直接刷 APatch 镜像**即可，无需先装 Magisk/KernelSU。
+
+### 保留
+
+- v1.0 的 `boot-nopen-variantD.img`（Magisk 27 ramdisk）仍保留，legacy。
+- `INCIDENT-pen-suspend.md`、`BUILD.md`、`INSTALL.md`、`COMPATIBILITY.md`、`NOTICE.md`。
+
 ## v1.0 — 2026-12-13
 
 首个公开版本，基于 `smith-dog/kernel-tb371fc` @ `c3df39c5`（4.19.325-perf+）。
 
-### 内核
-
-- 新增 `drivers/misc/ctn730_stub.c`：`CONFIG_NFC_NXP_CTN730=n` 时提供触控驱动依赖的
-  `check_tp_state` / `ctn730_notifier_register` / `ctn730_notifier_unregister` /
-  `is_stylus_attached` 空实现；
-- `drivers/misc/Makefile`：按配置选择真实驱动或 stub；
-- 配置（相对基线）：
-  - `+ CONFIG_NF_TABLES`, `+ NF_TABLES_INET/IPV4/IPV6`
-  - `+ CONFIG_NETFILTER_XT_TARGET_MASQUERADE`
-  - `+ CONFIG_CGROUP_NET_PRIO`
-  - `- CONFIG_NFC_NXP_CTN730`（规避手写笔反复重连/无法息屏）
-  - 未开 `SYSVIPC` / `IP6_NF_NAT`（AOSP 兼容矩阵要求为 n）
-
-### 修复
-
-- 修复手写笔反复重连导致系统无法息屏（ctn730 状态机死循环）；
-- 避免开启 SYSVIPC/IPv6 NAT 引起的每次开机系统弹窗。
-
-### 已知问题
-
-- 手写笔无线充电 / 配对新笔 / 电量显示不可用（书写正常）；
-- 4.19 无 kernel 5.2 的 New mount API；
-- 旧 `/vendor/lib/modules` 签名模块不再加载（驱动已内建）。
+- 配置：`NF_TABLES`、`NETFILTER_XT_TARGET_MASQUERADE`、`CGROUP_NET_PRIO`；关闭 `NFC_NXP_CTN730`
+  （规避手写笔反复重连/无法息屏）；不开 SYSVIPC/IP6_NF_NAT（AOSP 兼容矩阵冲突）。
+- 新增 `drivers/misc/ctn730_stub.c` 与 Makefile 条件编译。
