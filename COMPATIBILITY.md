@@ -55,3 +55,8 @@
 | `boot-nopen-variantD.img` | **推荐**：无弹窗、可息屏、笔可书写、容器可用 |
 | 内核源码树 | `smith-dog/kernel-tb371fc` @ `c3df39c507c11eebb124224bd34e3ab701b6d1f3` |
 | 我们的改动 | `patches/0001-ctn730-disable-stub.patch` + `configs/config-penoff.txt` |
+## Root 方案（v1.1）
+
+- 推荐：**APatch 11307 + KernelPatch 0.14.0**，镜像 `boot-APatch-4.19.325.img`（见 ROOT-GUIDE.md）。
+- 备选：Magisk 27（v1.0 legacy 镜像 `boot-nopen-variantD.img`）。
+- KernelSU：社区树 v2.3 已放弃；实测本机 `ksud` 用户态无法自举，不再支持。
