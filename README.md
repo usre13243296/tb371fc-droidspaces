@@ -185,3 +185,15 @@ adb reboot
 ---
 
 **English:** A 4.19.325 kernel for the Lenovo TB371FC (Xiaoxin Pad Pro 12.7 2023, SM8250) that enables Droidspaces Linux containers with APatch root. Supports **ZUI 16.0.474 only**. See the [English overview](README.en.md) or the [documentation site](https://usre13243296.github.io/tb371fc-droidspaces/en/).
+
+---
+
+## 作者
+
+**宇轩tech科技**（Bilibili / 抖音同名）
+
+- Bilibili：<https://space.bilibili.com/197907535>
+- 抖音：**宇轩tech科技**
+- QQ 交流群：**801154677**
+
+欢迎关注、Star、反馈 Issue / PR，或加群交流。

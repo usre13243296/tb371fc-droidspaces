@@ -2,6 +2,8 @@
 
 > Unofficial community Linux 4.19.325 kernel for the Lenovo TB371FC (Xiaoxin Pad Pro 12.7 2023, Snapdragon 870 / SM8250). It enables Droidspaces Linux containers on Android 14 / ZUI 16.0.474 and ships a recommended APatch 11307 + KernelPatch 0.14.0 boot image. Supported ONLY on TB371FC with ZUI 16.0.474, 4K pages, unlocked bootloader and active slot `_b`.
 
+Author / Maintainer: **宇轩tech科技** (same name on Bilibili and Douyin) — Bilibili: https://space.bilibili.com/197907535 · Douyin: 宇轩tech科技 · QQ group: 801154677
+
 Canonical Chinese site: https://usre13243296.github.io/tb371fc-droidspaces/
 English overview: https://usre13243296.github.io/tb371fc-droidspaces/en/
 Repository: https://github.com/usre13243296/tb371fc-droidspaces

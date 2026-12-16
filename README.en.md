@@ -114,3 +114,15 @@ Most long-form guides are in Chinese; code blocks and commands are universal. Th
 - Root: [APatch 11307](https://github.com/bmax121/APatch/releases/tag/11307) / KernelPatch 0.14.0.
 - This is an unofficial community project, not affiliated with Lenovo, Qualcomm, Droidspaces or APatch. See [NOTICE](docs/reference/notice.md) for licensing, third-party ramdisk notes and disclaimers.
 - Contributions are welcome — read [CONTRIBUTING](CONTRIBUTING.md); report security issues as described in [SECURITY](SECURITY.md).
+
+---
+
+## Author
+
+**宇轩tech科技** — same name on Bilibili and Douyin
+
+- Bilibili: <https://space.bilibili.com/197907535>
+- Douyin: **宇轩tech科技**
+- QQ group: **801154677**
+
+Follow, star, open an issue/PR, or join the group.

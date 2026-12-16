@@ -5,6 +5,10 @@ Repository: https://github.com/usre13243296/tb371fc-droidspaces
 Latest release: https://github.com/usre13243296/tb371fc-droidspaces/releases/tag/v1.1
 License: Linux kernel is GPL-2.0; see NOTICE for vendor ramdisk and third-party components.
 Status: unofficial community project, not affiliated with Lenovo, Qualcomm, Droidspaces, APatch or KernelPatch.
+Author: 宇轩tech科技 (same name on Bilibili and Douyin)
+Bilibili: https://space.bilibili.com/197907535
+Douyin: 宇轩tech科技
+QQ group: 801154677
 
 ====================================================================
 1. WHAT THIS IS

@@ -272,3 +272,7 @@ ul.clean li { margin: 0.35em 0; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+
+.site-footer .author-line { color: #c7d8eb; margin-bottom: 0.45rem; }
+.site-footer .author-line a { color: var(--accent); }
+.site-footer .author-line strong { color: #fff; }
