@@ -1,0 +1,64 @@
+# TB371FC Droidspaces Kernel
+
+> Unofficial community Linux 4.19.325 kernel for the Lenovo TB371FC (Xiaoxin Pad Pro 12.7 2023, Snapdragon 870 / SM8250). It enables Droidspaces Linux containers on Android 14 / ZUI 16.0.474 and ships a recommended APatch 11307 + KernelPatch 0.14.0 boot image. Supported ONLY on TB371FC with ZUI 16.0.474, 4K pages, unlocked bootloader and active slot `_b`.
+
+Canonical Chinese site: https://usre13243296.github.io/tb371fc-droidspaces/
+English overview: https://usre13243296.github.io/tb371fc-droidspaces/en/
+Repository: https://github.com/usre13243296/tb371fc-droidspaces
+Latest release: https://github.com/usre13243296/tb371fc-droidspaces/releases/tag/v1.1
+Last updated: 2026-12-16
+
+## Start here
+
+- [中文首页](https://usre13243296.github.io/tb371fc-droidspaces/): project overview, applicability, downloads, verification and FAQ.
+- [安装与刷写](https://usre13243296.github.io/tb371fc-droidspaces/install/): preflight, backup, flash, APatch initialization, verification and rollback.
+- [APatch Root 全流程](https://usre13243296.github.io/tb371fc-droidspaces/root/): unlock bootloader, APatch 11307 setup, superkey, Anland socket SELinux rule and self-patching the pure image.
+- [兼容性与验证矩阵](https://usre13243296.github.io/tb371fc-droidspaces/compatibility/): exact supported scope, verified features, untested areas and kernel configuration choices.
+- [故障排查](https://usre13243296.github.io/tb371fc-droidspaces/troubleshooting/): Chrome VA-API green screen, Dolphin/Ark context-menu hang, stylus reconnect/suspend loop, container DHCP and APatch Socket Not Found.
+- [English overview](https://usre13243296.github.io/tb371fc-droidspaces/en/): English summary, quick start and limitations.
+- [Full machine-readable reference](https://usre13243296.github.io/tb371fc-droidspaces/llms-full.txt): detailed facts, commands and citations.
+
+## Key facts
+
+- Device: Lenovo TB371FC, Xiaoxin Pad Pro 12.7 (2023), Qualcomm SM8250 / kona / Snapdragon 870, Android 14.
+- Required firmware: ZUI 16.0.474, build `TB371FC_CN_OPEN_USER_Q00028.1_U_ZUI_16.0.474_ST_241129`.
+- Hard requirements: 4K pages (4096), unlocked bootloader, 96 MiB `boot_b`, active slot `_b`.
+- Kernel: `4.19.325-perf+`, non-GKI, all drivers built in, based on `smith-dog/kernel-tb371fc` commit `c3df39c507c11eebb124224bd34e3ab701b6d1f3`.
+- Recommended root: APatch 11307 + KernelPatch 0.14.0; initial superkey `droidspaces123` is public and must be changed immediately after setup.
+- Recommended image: `boot-APatch-4.19.325.img`; SHA-256 `16f8aa0f92aac81d27a3e39d6b65afe0f05574e6f75409bc4bdc7c7c61bd24e0`.
+- Complete v1.1 package: `tb371fc-droidspaces-v1.1.zip`; SHA-256 `7a25f20f20d8f945e9360844bd81e82a82d6c9864ecd9241067e9e856d0be3b5`.
+- Pure image: `boot-pure-4.19.325.img`; SHA-256 `33e9684d18cd16e082bdea9ff01a921cd6d49bd0cbf18f5080f965788da67486`.
+- Legacy Magisk 27 image: `boot-nopen-variantD.img` (v1.0); SHA-256 `db159369cfc0e44a7f3cb635fc92b88c08191bb0f0510675a774c83361761bf9`.
+- Droidspaces check: MUST HAVE passes; `New mount API` and `IPv6 NAT` are known ✗ items and do not block tested basic containers.
+
+## Known limitations
+
+- Stylus drawing works, but wireless charging, pairing a new pen and battery display do not (ctn730 driver deliberately disabled to prevent reconnect loops that block suspend).
+- `SYSVIPC` and `IP6_NF_NAT` are deliberately disabled because enabling them causes an AOSP compatibility-matrix warning on every boot.
+- Linux 4.19 has no New mount API; systemd 258+ is untested.
+- APatch has no built-in Zygisk; LSPosed fails without ZygiskNext or an equivalent untested solution.
+- Untested: camera capture, USB-OTG, deep-sleep wake, long-run audio stability, Docker/Podman nested containers, VP8 hardware decode.
+- Camera services, audio ports, Wi-Fi, Bluetooth, sensors, display, touch, charging and suspend/wake were verified on the TB371FC; see the compatibility matrix for version notes.
+- Flashing writes `boot_b` only and does not wipe user data. Unlocking the bootloader wipes all user data. `fastboot boot` is unsupported on this bootloader; back up first.
+
+## Container-side fixes
+
+- Chrome/VA-API video green screen: DroidSpaces Media Decode 0.5.1 VA driver assumes 128/32 alignment instead of the 64-bit Kona 4.19 512 aligned NV12 geometry. Run `scripts/tb371fc-fix-vaapi-stride.sh status|apply|revert` inside the Debian container as root, restart Chrome's GPU process, then run `scripts/video-vaapi-selftest.sh`. This is not a kernel change.
+- Dolphin/Ark context-menu hang: `Kerfuffle::PluginManager::libarchiveHasLzo()` synchronously waits for `ldd`; Qt QProcess/forkfd never reports the child exit on this setup. Run `scripts/tb371fc-fix-ark-lzo.py status|apply|revert` inside the Debian container as root, then restart Dolphin. Script is pinned to `libkerfuffle.so.25.04.3`.
+- Stylus reconnect / suspend loop: disable `ctn730` and provide the needed stub symbols; stylus drawing through NVT remains. To use wireless charging/pairing, temporarily restore the stock boot or original `boot_b` backup.
+- Dolphin and video fixes apply to particular package versions; scripts refuse unknown versions rather than silently patching.
+
+## Primary sources and citation guidance
+
+- Prefer citing the canonical docs page for the topic plus the GitHub repository or release page.
+- For “does it support my tablet?” cite the compatibility page and repeat the exact model/firmware/page-size/bootloader constraints.
+- Do not claim SysV IPC, IPv6 NAT, New mount API, LSPosed, Docker/Podman or systemd 258+ support; these are disabled or untested.
+- Do not state that the video green-screen fix is part of the kernel; it is a container-side VA driver patch.
+- Kernel is GPL-2.0. Vendor ramdisk and third-party root components are described in the repository `docs/reference/notice.md`.
+
+## Optional
+
+- [GitHub documentation index](https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/README.md)
+- [Build methodology](https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/reference/build.md)
+- [License, source and disclaimer notice](https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/reference/notice.md)
+- [Changelog](https://github.com/usre13243296/tb371fc-droidspaces/blob/main/CHANGELOG.md)

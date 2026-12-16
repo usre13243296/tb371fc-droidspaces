@@ -1,9 +1,11 @@
 # 方法论：从绿屏到 VA-API 几何 —— 用 sizeimage 和 MD5 定层
 
+[← 返回 README](../../README.md) · [桌面卡死调试方法论](debug-desktop.md) · [兼容性](../reference/compatibility.md)
+
 > 适用：Android 容器 Linux（Droidspaces/Chroot/PRoot + Anland）里 **VA-API 硬解** 出现绿屏、紫条、花屏、
 > 马赛克或闪烁。样例是 2026-12-16 的 TB371FC（SM8250 / 骁龙 870，Kona 4.19，
 > DroidSpaces Media Decode 0.5.1+d6b16e56 + Chrome on Anland）。
-> 具体案子见 [INCIDENT-video-green-screen.md](INCIDENT-video-green-screen.md)。
+> 具体案子见 [视频绿屏事故记录](../troubleshooting/video-green-screen.md)。
 
 ## 1. 这是哪一层的问题
 

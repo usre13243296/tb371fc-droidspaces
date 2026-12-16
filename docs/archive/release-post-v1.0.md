@@ -1,4 +1,11 @@
-# 发布正文（可直接粘贴到 GitHub Release / XDA / 酷安 / 贴吧）
+# 归档：v1.0 发布文案（Magisk 27）
+
+> [!NOTE]
+> 这是 **v1.0（Magisk）** 时期的发布文案，仅作历史参考。当前推荐版本是 **v1.1 + APatch 11307**：
+> 请从 [README](../../README.md)、[快速开始](../getting-started/quick-start.md) 和
+> [Root 指南](../getting-started/root-apatch.md) 开始。文中“Magisk”“v1.0 镜像”等描述已不再代表默认安装流程。
+
+[← 返回文档索引](../README.md)
 
 标题建议：
 

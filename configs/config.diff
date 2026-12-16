@@ -1,5 +1,10 @@
 # Kernel config delta: baseline (4.19.325, untouched) -> Droidspaces-adapted
 # Only these options differ; both configs otherwise identical.
+#
+# NOTE: This is the historical baseline -> full-adaptation (variant C) delta.
+# It includes SYSVIPC and IP6_NF_NAT=y, which are intentionally DISABLED in the
+# shipping variant D because they trigger the AOSP compatibility-matrix boot dialog.
+# The shipping configuration is config-penoff.txt; use that for reproducible builds.
 
 980d979
 < # CONFIG_CGROUP_NET_PRIO is not set

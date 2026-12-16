@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TB371FC Droidspaces 内核｜小新 Pad Pro 12.7 Linux 容器与 APatch Root</title>
+  <meta name="description" content="联想小新 Pad Pro 12.7 2023（TB371FC / 骁龙 870）的 Droidspaces 内核：4.19.325 预编译 boot、APatch 11307 Root、Linux 容器、真机验证、安装与排障指南。仅支持 ZUI 16.0.474。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#07101c">
+  <link rel="canonical" href="https://usre13243296.github.io/tb371fc-droidspaces/">
+  <link rel="alternate" hreflang="zh-CN" href="https://usre13243296.github.io/tb371fc-droidspaces/">
+  <link rel="alternate" hreflang="en" href="https://usre13243296.github.io/tb371fc-droidspaces/en/">
+  <link rel="alternate" hreflang="x-default" href="https://usre13243296.github.io/tb371fc-droidspaces/">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/site.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TB371FC Droidspaces">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="TB371FC Droidspaces 内核｜小新 Pad Pro 12.7 Linux 容器与 APatch Root">
+  <meta property="og:description" content="4.19.325 预编译 boot、APatch 11307 Root、Droidspaces Linux 容器、真机验证与安装排障指南。仅支持 Lenovo TB371FC + ZUI 16.0.474。">
+  <meta property="og:url" content="https://usre13243296.github.io/tb371fc-droidspaces/">
+  <meta property="og:image" content="https://usre13243296.github.io/tb371fc-droidspaces/assets/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TB371FC Droidspaces Kernel：4.19.325 内核、APatch Root 与 Linux 容器">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TB371FC Droidspaces 内核｜小新 Pad Pro 12.7 Linux 容器与 APatch Root">
+  <meta name="twitter:description" content="4.19.325 预编译 boot、APatch 11307 Root、Droidspaces Linux 容器与真机验证。">
+  <meta name="twitter:image" content="https://usre13243296.github.io/tb371fc-droidspaces/assets/og-cover.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://usre13243296.github.io/tb371fc-droidspaces/#website",
+        "url": "https://usre13243296.github.io/tb371fc-droidspaces/",
+        "name": "TB371FC Droidspaces Kernel",
+        "description": "Lenovo TB371FC（小新 Pad Pro 12.7 2023）的 Droidspaces Linux 容器内核、APatch Root 镜像与安装排障文档。",
+        "inLanguage": "zh-CN"
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://usre13243296.github.io/tb371fc-droidspaces/#software",
+        "name": "TB371FC Droidspaces Kernel",
+        "description": "适用于 Lenovo TB371FC（SM8250 / 骁龙 870）与 ZUI 16.0.474 的 4.19.325 内核，支持 Droidspaces Linux 容器，推荐搭配 APatch 11307 + KernelPatch 0.14.0。",
+        "codeRepository": "https://github.com/usre13243296/tb371fc-droidspaces",
+        "downloadUrl": "https://github.com/usre13243296/tb371fc-droidspaces/releases/tag/v1.1",
+        "url": "https://usre13243296.github.io/tb371fc-droidspaces/",
+        "image": "https://usre13243296.github.io/tb371fc-droidspaces/assets/og-cover.png",
+        "version": "1.1",
+        "license": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
+        "programmingLanguage": ["C", "Shell", "PowerShell", "Python"],
+        "operatingSystem": "Android 14 / ZUI 16.0.474",
+        "applicationCategory": "DeveloperApplication",
+        "datePublished": "2026-12-13",
+        "dateModified": "2026-12-16",
+        "author": {
+          "@type": "Person",
+          "name": "usre13243296",
+          "url": "https://github.com/usre13243296"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://usre13243296.github.io/tb371fc-droidspaces/#faq",
+        "inLanguage": "zh-CN",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "解锁 BL 后必须先装 Magisk 或 KernelSU 吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不需要。直接刷 boot-APatch-4.19.325.img，再安装 APatch 11307、输入初始密钥 droidspaces123、安装系统补丁并修改密钥，最后运行 scripts/apatch-anland-setup.sh 授权。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "哪些设备与固件支持这个内核？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "只支持 Lenovo TB371FC（小新 Pad Pro 12.7 2023，SM8250）、ZUI 16.0.474，完整版本串为 TB371FC_CN_OPEN_USER_Q00028.1_U_ZUI_16.0.474_ST_241129，并且需要 4K 页和已解锁的 bootloader。其它机型或固件不要刷。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "手写笔还能写字吗？为什么没有电量显示？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "能写字。为规避手写笔反复重连与无法息屏，内核关闭了 ctn730 无线充电控制器，因此无线充电、配对新笔和电量显示不可用；书写由 NVT 触控通路提供。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "刷坏了怎么回滚到刷机前？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "运行 scripts/restore-boot.ps1，默认刷回 backup 目录下最新的 boot_b.img；也可以显式用 -Image 指定原始备份。若 boot_b 无法启动，可尝试 fastboot --set-active=a 切换槽位。不要重新锁 bootloader。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Chrome 视频绿屏或 Dolphin 右键卡死怎么办？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "视频绿屏是容器内 DroidSpaces Media Decode 0.5.1 的 NV12 几何假设错误，使用 scripts/tb371fc-fix-vaapi-stride.sh 修复；Dolphin 右键卡死是 Ark 的 libarchiveHasLzo 等待 ldd 导致，使用 scripts/tb371fc-fix-ark-lzo.py 修复。两者都有状态检查、备份和回滚。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "初始超级密钥是什么，是否必须修改？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "推荐 APatch 镜像的初始超级密钥是公开的临时值 droidspaces123。完成 APatch 初始化后必须立刻在设置中改成自己的强密钥；不想使用预设值可以刷 boot-pure 并自行修补。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="TB371FC Droidspaces 首页">
+        <span class="brand-mark" aria-hidden="true">T3</span>
+        TB371FC <small>/ Droidspaces</small>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="index.html" aria-current="page">首页</a>
+        <a href="install/">安装</a>
+        <a href="root/">Root</a>
+        <a href="compatibility/">兼容性</a>
+        <a href="troubleshooting/">排障</a>
+        <a href="en/" lang="en">English</a>
+        <a class="nav-repo" href="https://github.com/usre13243296/tb371fc-droidspaces" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Lenovo TB371FC · SM8250 · Linux 4.19.325</span>
+          <h1>小新 Pad Pro 12.7 的 Droidspaces 内核</h1>
+          <p class="lead">为 <strong>Lenovo TB371FC（2023）</strong>带来完整的 Linux 容器能力：预编译 boot 镜像、APatch Root、可复现构建与真机验证记录。先确认适用性，再按步骤刷入。</p>
+          <div class="hero-actions">
+            <a class="btn primary" href="install/">5 分钟开始安装 →</a>
+            <a class="btn" href="https://github.com/usre13243296/tb371fc-droidspaces/releases/tag/v1.1" rel="noopener">下载 v1.1</a>
+            <a class="btn subtle" href="compatibility/">先看兼容性</a>
+          </div>
+          <p class="small-note">当前版本 <strong>v1.1</strong> · 最近更新 2026-12-16 · 内核 GPL-2.0 · 社区非官方项目</p>
+        </div>
+        <dl class="quick-facts" aria-label="项目关键信息">
+          <div><dt>适用设备</dt><dd>TB371FC / 骁龙 870</dd></div>
+          <div><dt>系统要求</dt><dd>ZUI 16.0.474 · Android 14</dd></div>
+          <div><dt>推荐 Root</dt><dd>APatch 11307 + KernelPatch 0.14.0</dd></div>
+          <div><dt>内核</dt><dd class="mono">4.19.325-perf+ · 非 GKI</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="fit">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">先判断，再动手</div>
+          <h2 id="fit">这台平板能刷吗？</h2>
+          <p>只有同时满足下面全部条件才在支持范围内。刷错机型或固件可能无法开机，而且本机不支持 <code>fastboot boot</code> 临时试启动。</p>
+        </div>
+        <div class="split">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>检查项</th><th>必须满足</th></tr></thead>
+              <tbody>
+                <tr><td>设备型号</td><td><strong>Lenovo TB371FC</strong>（小新 Pad Pro 12.7 2023，SM8250 / kona）</td></tr>
+                <tr><td>固件</td><td><code>TB371FC_CN_OPEN_USER_Q00028.1_U_ZUI_16.0.474_ST_241129</code>，即 ZUI 16.0.474 / Android 14</td></tr>
+                <tr><td>内核页大小</td><td>4096（4K 页）</td></tr>
+                <tr><td>分区与槽位</td><td><code>boot_b</code> 为 96 MiB；当前槽位 <code>_b</code></td></tr>
+                <tr><td>bootloader</td><td><strong>已解锁</strong>；刷写只写 <code>boot_b</code>，不动 <code>boot_a</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="notice warning">
+              <p><strong>不要在以下情况刷：</strong>不是 TB371FC、固件不是上述完整版本、非 4K 页、bootloader 未解锁，或刚收到系统 OTA 还没重新验证兼容性。</p>
+            </div>
+            <div class="notice">
+              <p><strong>刷前必须做：</strong>预检 → 备份 → 校验 SHA-256 → 刷入 → 回读校验。已有 Root 才能用 <code>su</code> 备份；刚解锁且没有 Root 的设备请先阅读 <a href="root/">Root 指南</a>中的首次安装说明。</p>
+            </div>
+            <p><a href="compatibility/">查看完整兼容性矩阵与未验证项目 →</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="paths">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">按任务找入口</div>
+          <h2 id="paths">你现在需要哪一页？</h2>
+          <p>不想读完整仓库？从这里直接进入任务页面。</p>
+        </div>
+        <div class="grid grid-3">
+          <a class="card" href="install/">
+            <span class="tag">第一次安装</span>
+            <h3>安装与刷写 →</h3>
+            <p>下载选择、只读预检、备份、刷入 APatch 镜像、回读校验、立即回滚。含 Windows 脚本与手工 fastboot 命令。</p>
+            <span class="more">约 8 分钟读完</span>
+          </a>
+          <a class="card" href="root/">
+            <span class="tag">Root / 解锁</span>
+            <h3>APatch Root 全流程 →</h3>
+            <p>从解锁 BL 到 APatch 11307 初始化、修改超级密钥、Anland 授权与 socket SELinux 规则。也说明何时不用重装 Magisk。</p>
+            <span class="more">含审核清单与回滚</span>
+          </a>
+          <a class="card" href="troubleshooting/">
+            <span class="tag warn">出问题了</span>
+            <h3>故障排查 →</h3>
+            <p>Chrome 视频绿屏/紫条、Dolphin 右键卡 1–2 分钟、手写笔反复重连、容器 ping 不通：先定位根因，再修复或回滚。</p>
+            <span class="more">带命令与证据</span>
+          </a>
+        </div>
+        <p class="small-note" style="margin-top:1rem">想自己编译或审计来源？看 <a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/reference/build.md" rel="noopener">从零复现构建</a>、<a href="https://github.com/usre13243296/tb371fc-droidspaces/tree/main/patches" rel="noopener">补丁</a>与<a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/reference/notice.md" rel="noopener">许可与来源</a>。</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="changes">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">v1.1 + 2026-12-16 更新</div>
+          <h2 id="changes">这次更新解决了什么？</h2>
+          <p>不只换了 Root：两处容器内的长期问题也有完整根因、修复脚本与回滚。</p>
+        </div>
+        <div class="grid grid-3">
+          <article class="card">
+            <span class="tag">v1.1 · Root</span>
+            <h3>APatch 取代 Magisk / KernelSU</h3>
+            <p>KernelSU 在本机 <code>ksud</code> 自举失败；APatch 11307 + KernelPatch 0.14.0 一次成功。解锁后直接刷推荐镜像，不用先装 Magisk。</p>
+            <a class="more" href="root/">查看 APatch 配置 →</a>
+          </article>
+          <article class="card">
+            <span class="tag">2026-12-16 · 视频</span>
+            <h3>Chrome VA-API 绿屏修复</h3>
+            <p>DroidSpaces Media Decode 0.5.1 把 Kona 4.19 的 512 对齐 NV12 几何当成残留值改小。容器内补丁可回滚，9 组用例软硬解 MD5 一致。</p>
+            <a class="more" href="troubleshooting/#video">看症状、根因与修复 →</a>
+          </article>
+          <article class="card">
+            <span class="tag">2026-12-15 · 桌面</span>
+            <h3>Dolphin 右键不再卡 1–2 分钟</h3>
+            <p>Ark 的 <code>libarchiveHasLzo()</code> 同步等待 <code>ldd</code>，本机 QProcess 等不到退出通知。脚本直接修补根因函数并支持 revert。</p>
+            <a class="more" href="troubleshooting/#dolphin">看桌面修复 →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="verification">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">验证与边界</div>
+          <h2 id="verification">验证过什么，不承诺什么</h2>
+          <p>结论来自 TB371FC 真机。未验证项目不会写成“支持”。</p>
+        </div>
+        <div class="split">
+          <div>
+            <h3>已真机验证</h3>
+            <ul class="checklist">
+              <li><strong>内核：</strong><code>4.19.325-perf+</code> 多次重启正常；无 AOSP 兼容矩阵弹窗；可正常息屏/唤醒。</li>
+              <li><strong>Root 与桌面：</strong>APatch Full 工作正常；<code>su</code> 在 <code>u:r:magisk:s0</code> 且 SELinux Enforcing；Anland 桌面稳定。</li>
+              <li><strong>容器：</strong>Alpine 3.25 与 Debian + Plasma 路径；<code>droidspaces check</code> MUST HAVE 全过；内存/CPU/PID 限制生效。</li>
+              <li><strong>硬件：</strong>显示 120 Hz、触控、Wi-Fi、蓝牙、传感器、音频、相机服务、充电。</li>
+              <li><strong>容器修复：</strong>Dolphin/Ark 右键立即弹出；Chrome VA-API 720p–4K、H.264/HEVC/VP9 软硬解 MD5 一致。</li>
+            </ul>
+          </div>
+          <div>
+            <h3>已知限制</h3>
+            <div class="table-wrap">
+              <table>
+                <tbody>
+                  <tr><td><strong>手写笔无线充电 / 配对 / 电量</strong></td><td>关闭 ctn730 以避免无法息屏；<strong>书写正常</strong>。</td></tr>
+                  <tr><td><strong>SysV IPC / IPv6 NAT</strong></td><td>刻意未开；开启会触发每次开机的 AOSP 兼容矩阵弹窗。</td></tr>
+                  <tr><td><strong>New mount API</strong></td><td>4.19 不提供；<code>droidspaces check</code> 该项 ✗，不阻塞已测基础容器。</td></tr>
+                  <tr><td><strong>LSPosed</strong></td><td>APatch 无 Zygisk，旧 LSPosed 失效；需 ZygiskNext 或等价方案（未验证）。</td></tr>
+                  <tr><td><strong>其它未验证</strong></td><td>相机实拍、USB-OTG、深度睡眠唤醒、长时间音频、Docker/Podman、systemd 258+、VP8 硬解。</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p><a href="compatibility/">查看完整验证矩阵和证据来源 →</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="faq">
+      <div class="container narrow">
+        <div class="section-head">
+          <div class="kicker">常见问题</div>
+          <h2 id="faq">刷之前最常问的 6 件事</h2>
+        </div>
+
+        <details open>
+          <summary><span>解锁 BL 后必须先装 Magisk 或 KernelSU 吗？</span></summary>
+          <p>不需要。直接刷 <code>boot-APatch-4.19.325.img</code>，再安装 APatch 11307、输入初始密钥 <code>droidspaces123</code>、安装系统补丁并修改密钥，最后运行 <code>scripts/apatch-anland-setup.sh</code> 授权。</p>
+        </details>
+        <details>
+          <summary><span>哪些设备与固件支持这个内核？</span></summary>
+          <p>只支持 Lenovo TB371FC（小新 Pad Pro 12.7 2023，SM8250）、ZUI 16.0.474，完整版本串为 <code>TB371FC_CN_OPEN_USER_Q00028.1_U_ZUI_16.0.474_ST_241129</code>，并且需要 4K 页和已解锁的 bootloader。其它机型或固件不要刷。</p>
+        </details>
+        <details>
+          <summary><span>手写笔还能写字吗？为什么没有电量显示？</span></summary>
+          <p>能写字。为规避手写笔反复重连与无法息屏，内核关闭了 ctn730 无线充电控制器，因此无线充电、配对新笔和电量显示不可用；书写由 NVT 触控通路提供。</p>
+        </details>
+        <details>
+          <summary><span>刷坏了怎么回滚到刷机前？</span></summary>
+          <p>运行 <code>scripts/restore-boot.ps1</code>，默认刷回 <code>backup</code> 目录下最新的 <code>boot_b.img</code>；也可以显式用 <code>-Image</code> 指定原始备份。若 <code>boot_b</code> 无法启动，可尝试 <code>fastboot --set-active=a</code> 切换槽位。不要重新锁 bootloader。</p>
+        </details>
+        <details>
+          <summary><span>Chrome 视频绿屏或 Dolphin 右键卡死怎么办？</span></summary>
+          <p>视频绿屏是容器内 DroidSpaces Media Decode 0.5.1 的 NV12 几何假设错误，使用 <code>scripts/tb371fc-fix-vaapi-stride.sh</code> 修复；Dolphin 右键卡死是 Ark 的 <code>libarchiveHasLzo</code> 等待 <code>ldd</code> 导致，使用 <code>scripts/tb371fc-fix-ark-lzo.py</code> 修复。两者都有状态检查、备份和回滚。</p>
+        </details>
+        <details>
+          <summary><span>初始超级密钥是什么，是否必须修改？</span></summary>
+          <p>推荐 APatch 镜像的初始超级密钥是公开的临时值 <code>droidspaces123</code>。完成 APatch 初始化后必须立刻在设置中改成自己的强密钥；不想使用预设值可以刷 <code>boot-pure</code> 并自行修补。</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="trust">
+      <div class="container">
+        <div class="card">
+          <div class="kicker">透明、可复现、可回滚</div>
+          <h2 id="trust">不是“一键魔法包”，每一步都能检查</h2>
+          <p>内核基线是 <a href="https://github.com/smith-dog/kernel-tb371fc" rel="noopener">smith-dog/kernel-tb371fc</a> 的精确提交 <code>c3df39c5</code>；本仓库的改动只有配置收敛、ctn730 关闭/stub 与容器侧修复，均可在 GitHub 查看。推荐镜像、SHA-256、脚本行为、验证记录和回滚路径全部公开。</p>
+          <div class="pill-row">
+            <span class="pill">GPL-2.0 内核</span>
+            <span class="pill">源码与补丁公开</span>
+            <span class="pill">SHA-256 校验</span>
+            <span class="pill">备份 / 回读 / 回滚</span>
+            <span class="pill">无跟踪脚本</span>
+          </div>
+          <p style="margin-bottom:0">
+            <a class="btn primary" href="install/">开始安装</a>
+            <a class="btn" href="https://github.com/usre13243296/tb371fc-droidspaces" rel="noopener">查看 GitHub 源码</a>
+            <a class="btn subtle" href="en/" lang="en">English overview</a>
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p><strong>TB371FC Droidspaces Kernel</strong> · 社区非官方项目，与 Lenovo、Qualcomm、Droidspaces、APatch 无隶属关系。</p>
+        <p>仅适用于 Lenovo TB371FC + ZUI 16.0.474。刷机有风险，请先备份并核对 SHA-256。</p>
+      </div>
+      <nav aria-label="页脚">
+        <a href="install/">安装</a>
+        <a href="root/">Root</a>
+        <a href="compatibility/">兼容性</a>
+        <a href="troubleshooting/">排障</a>
+        <a href="en/" lang="en">English</a>
+        <a href="https://github.com/usre13243296/tb371fc-droidspaces/releases/tag/v1.1" rel="noopener">Releases</a>
+        <a href="llms.txt">llms.txt</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

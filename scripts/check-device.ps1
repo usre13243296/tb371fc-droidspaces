@@ -1,6 +1,18 @@
-﻿# Preflight check for the TB371FC Droidspaces kernel package.
-# Read-only: does not write anything to the device.
-# Exit code 0 = safe to continue, 1 = do NOT flash.
+# Read-only preflight for the TB371FC Droidspaces kernel.
+# Does not write to the device. Exit code 0 = safe to continue; 1 = do NOT flash.
+#
+# Default image (v1.1 APatch):
+#   powershell -ExecutionPolicy Bypass -File .\scripts\check-device.ps1
+# Other known images:
+#   .\scripts\check-device.ps1 -Image .\images\boot-pure-4.19.325.img
+#   .\scripts\check-device.ps1 -Image .\images\boot-nopen-variantD.img
+# Custom/self-patched image (must give its SHA-256):
+#   .\scripts\check-device.ps1 -Image .\images\my-boot.img -ExpectSha256 <64-hex-sha256>
+
+param(
+    [string]$Image = (Join-Path $PSScriptRoot "..\images\boot-APatch-4.19.325.img"),
+    [string]$ExpectSha256 = ""
+)
 
 $ErrorActionPreference = "Stop"
 
@@ -39,7 +51,7 @@ $lock  = Get-Prop "ro.boot.flash.locked"
 $vb    = Get-Prop "ro.boot.verifiedbootstate"
 
 if ($model -eq "TB371FC") { Ok "型号 $model" } else { Fail "型号为 '$model'，本包只支持 TB371FC" }
-if ($build -match "ZUI_16\.0\.474") { Ok "固件 $build" } else { Fail "固件 '$build' 不是 ZUI_16.0.474，镜像的 DTB/ramdisk 可能不匹配" }
+if ($build -match "ZUI_16\.0\.474") { Ok "固件 $build" } else { Fail "固件 '$build' 不是 ZUI 16.0.474，镜像的 DTB/ramdisk 可能不匹配" }
 if ($slot -eq "_b") { Ok "当前槽位 _b" } else { Write-Host "  [WARN] 当前槽位 $slot（本包镜像基于 _b 槽打包，仍可刷入 boot_b）" -ForegroundColor Yellow }
 if ($lock -eq "0") { Ok "bootloader 已解锁" } else { Fail "bootloader 未解锁（flash.locked=$lock）" }
 if ($vb -eq "orange" -or $vb -eq "yellow") { Ok "verifiedbootstate=$vb" } else { Write-Host "  [WARN] verifiedbootstate=$vb" -ForegroundColor Yellow }
@@ -55,16 +67,34 @@ else { Fail "boot_b 分区大小为 '$pbsize'，与镜像几何不符" }
 
 Write-Host "== root =="
 $suid = (adb shell "su -c id" 2>$null | Out-String).Trim()
-if ($suid -match "uid=0") { Ok "root 可用（$suid）" } else { Write-Host "  [WARN] 未检测到 root；刷写本身不需要，但备份/回读校验需要" -ForegroundColor Yellow }
+if ($suid -match "uid=0") { Ok "root 可用（$suid）" } else { Write-Host "  [WARN] 未检测到 root；刷写本身不需要，但备份/回读校验需要，请先看 docs/getting-started/root-apatch.md 的首次安装说明" -ForegroundColor Yellow }
 
 Write-Host "== image =="
-$img = Join-Path $PSScriptRoot "..\images\boot-nopen-variantD.img"
-if (-not (Test-Path $img)) { Fail "找不到镜像 $img"; exit 1 }
-$len = (Get-Item $img).Length
+if (-not (Test-Path $Image)) { Fail "找不到镜像 $Image"; exit 1 }
+$len = (Get-Item $Image).Length
 if ($len -eq 100663296) { Ok "镜像大小 100663296 字节" } else { Fail "镜像大小 $len 不符" }
-$hash = (Get-FileHash $img -Algorithm SHA256).Hash.ToLower()
-$expect = "db159369cfc0e44a7f3cb635fc92b88c08191bb0f0510675a774c83361761bf9"
-if ($hash -eq $expect) { Ok "镜像 SHA-256 校验通过" } else { Fail "镜像 SHA-256 不匹配：$hash" }
+
+$known = @{
+    "boot-APatch-4.19.325.img"  = "16f8aa0f92aac81d27a3e39d6b65afe0f05574e6f75409bc4bdc7c7c61bd24e0"
+    "boot-pure-4.19.325.img"    = "33e9684d18cd16e082bdea9ff01a921cd6d49bd0cbf18f5080f965788da67486"
+    "boot-nopen-variantD.img"   = "db159369cfc0e44a7f3cb635fc92b88c08191bb0f0510675a774c83361761bf9"
+}
+
+if (-not $ExpectSha256) {
+    $leaf = Split-Path $Image -Leaf
+    if ($known.ContainsKey($leaf)) {
+        $ExpectSha256 = $known[$leaf]
+    } else {
+        Fail "未知镜像文件名 '$leaf'，无法自动校验；请显式传入 -ExpectSha256 <SHA-256>"
+    }
+}
+
+if ($ExpectSha256) {
+    $ExpectSha256 = $ExpectSha256.Trim().ToLower()
+    $hash = (Get-FileHash $Image -Algorithm SHA256).Hash.ToLower()
+    if ($hash -eq $ExpectSha256) { Ok "镜像 SHA-256 校验通过（$hash）" }
+    else { Fail "镜像 SHA-256 不匹配：实际 $hash，预期 $ExpectSha256" }
+}
 
 Write-Host ""
 if ($bad -eq 0) {

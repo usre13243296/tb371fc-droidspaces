@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TB371FC 兼容性与验证矩阵｜Droidspaces 内核支持范围与限制</title>
+  <meta name="description" content="TB371FC Droidspaces 内核兼容性：仅支持小新 Pad Pro 12.7 2023 与 ZUI 16.0.474；真机验证矩阵、手写笔/系统弹窗/视频修复，以及 SysV IPC、IPv6 NAT、LSPosed 等已知限制。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#07101c">
+  <link rel="canonical" href="https://usre13243296.github.io/tb371fc-droidspaces/compatibility/">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="TB371FC Droidspaces">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="TB371FC 兼容性与验证矩阵｜Droidspaces 内核支持范围与限制">
+  <meta property="og:description" content="哪些设备能刷、哪些结果真的在真机上验证过、哪些已知限制不要期待。">
+  <meta property="og:url" content="https://usre13243296.github.io/tb371fc-droidspaces/compatibility/">
+  <meta property="og:image" content="https://usre13243296.github.io/tb371fc-droidspaces/assets/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TB371FC 兼容性与验证矩阵｜Droidspaces 内核">
+  <meta name="twitter:description" content="支持范围、真机验证结果、已知限制与源码边界。">
+  <meta name="twitter:image" content="https://usre13243296.github.io/tb371fc-droidspaces/assets/og-cover.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://usre13243296.github.io/tb371fc-droidspaces/compatibility/#article",
+        "headline": "TB371FC Droidspaces 内核兼容性与真机验证矩阵",
+        "description": "支持范围（Lenovo TB371FC、ZUI 16.0.474、4K 页、已解锁 bootloader）、镜像选择、真机验证结果、已知限制与源码复现边界。",
+        "inLanguage": "zh-CN",
+        "dateModified": "2026-12-16",
+        "image": "https://usre13243296.github.io/tb371fc-droidspaces/assets/og-cover.png",
+        "mainEntityOfPage": "https://usre13243296.github.io/tb371fc-droidspaces/compatibility/",
+        "author": {"@type": "Person", "name": "usre13243296", "url": "https://github.com/usre13243296"},
+        "about": ["Lenovo TB371FC", "Droidspaces", "Linux kernel 4.19", "Qualcomm SM8250"]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "首页", "item": "https://usre13243296.github.io/tb371fc-droidspaces/"},
+          {"@type": "ListItem", "position": 2, "name": "兼容性", "item": "https://usre13243296.github.io/tb371fc-droidspaces/compatibility/"}
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="TB371FC Droidspaces 首页">
+        <span class="brand-mark" aria-hidden="true">T3</span>
+        TB371FC <small>/ Droidspaces</small>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../index.html">首页</a>
+        <a href="../install/">安装</a>
+        <a href="../root/">Root</a>
+        <a href="index.html" aria-current="page">兼容性</a>
+        <a href="../troubleshooting/">排障</a>
+        <a href="../en/" lang="en">English</a>
+        <a class="nav-repo" href="https://github.com/usre13243296/tb371fc-droidspaces" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container narrow">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <ol>
+          <li><a href="../index.html">首页</a></li>
+          <li aria-current="page">兼容性</li>
+        </ol>
+      </nav>
+      <header class="page-header">
+        <span class="eyebrow">Compatibility · Verification · Limits</span>
+        <h1>兼容性与验证矩阵</h1>
+        <p class="lead">三个问题：<strong>哪些设备能刷、哪些结果真的在真机上验证过、哪些已知限制不要期待。</strong>未验证项目不会写成“支持”。</p>
+        <p class="meta">验证时间 2026-12-12 至 2026-12-16 · 最近更新 2026-12-16</p>
+      </header>
+    </div>
+
+    <div class="container narrow article">
+      <div class="notice warning">
+        <p><strong>硬性支持条件：</strong>Lenovo TB371FC（小新 Pad Pro 12.7 2023，SM8250 / 骁龙 870）、ZUI 16.0.474（<code>TB371FC_CN_OPEN_USER_Q00028.1_U_ZUI_16.0.474_ST_241129</code>）、Android 14、4096 页、已解锁 bootloader、目标槽位 <code>boot_b</code>。其它型号/固件/非 4K 页/GKI 设备均不支持。</p>
+      </div>
+
+      <section aria-labelledby="images">
+        <h2 id="images">镜像怎么选</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>镜像</th><th>Root / ramdisk</th><th>状态与说明</th></tr></thead>
+            <tbody>
+              <tr><td><code>boot-APatch-4.19.325.img</code></td><td>KernelPatch 0.14.0 + 原厂 ramdisk；APatch 11307；初始密钥 <code>droidspaces123</code></td><td><strong>推荐，v1.1。</strong>适配内核 + 内嵌 Root 补丁。刷后安装 APatch、安装系统补丁并立刻修改密钥。</td></tr>
+              <tr><td><code>boot-pure-4.19.325.img</code></td><td>原厂 ramdisk，无预设 Root</td><td>v1.1 可选。同内核，供 APatch 管理器或 <code>kptools</code> 自行修补；不含初始密钥。</td></tr>
+              <tr><td><code>boot-nopen-variantD.img</code></td><td>Magisk 27 ramdisk</td><td>v1.0 legacy。内核适配相同；明确要继续用 Magisk 时才选，Anland 需额外 socket 规避。</td></tr>
+              <tr><td><code>Image-4.19.325-perf+.img</code></td><td>裸内核</td><td>v1.0 开发用，自行打包；<strong>不是</strong>可直接刷入的 boot 镜像。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>镜像与完整 ZIP 在 <a href="https://github.com/usre13243296/tb371fc-droidspaces/releases/tag/v1.1" rel="noopener">GitHub Releases v1.1</a>；下载后按<a href="../install/#downloads">安装页的 SHA-256</a>核对。</p>
+      </section>
+
+      <section aria-labelledby="verified">
+        <h2 id="verified">真机验证结果</h2>
+        <p>未特别说明的硬件项来自 v1.0 内核 Image 的真机验证；v1.1 APatch 镜像沿用同一适配内核 Image，并单独验证了 APatch Root 与 Anland 桌面路线。容器侧修复在 Debian 13 + KDE Plasma / Anland 环境验证。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>项目</th><th>结果</th><th>版本 / 备注</th></tr></thead>
+            <tbody>
+              <tr><td>内核启动</td><td>✅ <code>4.19.325-perf+</code>，多次重启正常</td><td>v1.0 / v1.1 内核基线</td></tr>
+              <tr><td>开机兼容矩阵弹窗</td><td>✅ 无</td><td><code>SYSVIPC=n</code>、<code>IP6_NF_NAT=n</code></td></tr>
+              <tr><td>APatch Root</td><td>✅ APatch 11307 + KernelPatch 0.14.0；内核补丁、系统补丁 Full</td><td><strong>v1.1</strong>；<code>su</code> 在 <code>u:r:magisk:s0</code>，Enforcing</td></tr>
+              <tr><td>Magisk Root（legacy）</td><td>✅ Magisk 27.0，Enforcing</td><td>v1.0</td></tr>
+              <tr><td>Anland 桌面</td><td>✅ 正常渲染，无反复 Root 弹窗、无 onPause 增长、无 avc</td><td>v1.1 + APatch</td></tr>
+              <tr><td>息屏 / 唤醒</td><td>✅ 请求后 <code>Dozing</code>，保持 20 秒不回弹；<code>Awake</code> 正常</td><td>ctn730 关闭的 variant D</td></tr>
+              <tr><td>手写笔书写</td><td>✅ <code>NVTCapacitivePen</code>、<code>Lenovo Precision Pen 3</code> HID 设备齐全</td><td>同上</td></tr>
+              <tr><td>手写笔无线充电 / 配对 / 电量</td><td>❌ 关闭 ctn730</td><td>有意的取舍；见排障页</td></tr>
+              <tr><td>显示 / 触控 / 背光</td><td>✅ 1840×2944、120 Hz，截图正常；NVT 触控与 ktz8866 背光初始化</td><td>v1.0</td></tr>
+              <tr><td>Wi-Fi / 蓝牙 / 传感器</td><td>✅ <code>wlan0 up</code>（IPv4+IPv6）；蓝牙开启；41 个传感器运行</td><td>v1.0</td></tr>
+              <tr><td>音频 / 相机服务 / 充电</td><td>✅ 音频端口可用（有 1 条 soundwire suspend WARN）；相机服务运行（未实拍）；电池服务正常</td><td>v1.0；长时间稳定性未测</td></tr>
+              <tr><td><code>droidspaces check</code></td><td>✅ MUST HAVE 全过；仅 New mount API、IPv6 NAT 为 ✗</td><td>已知限制，不阻塞已测基础容器</td></tr>
+              <tr><td>Alpine 容器</td><td>✅ Alpine 3.25 启动、init=PID 1、DHCP、<code>ping 223.5.5.5</code> 2/2</td><td>v1.0 内核路线</td></tr>
+              <tr><td>Debian + Plasma / Anland</td><td>✅ 容器 + 桌面使用；视频与右键修复在 Debian 13 验证</td><td>2026-12-15 / 16</td></tr>
+              <tr><td>资源限制 / 容器重启</td><td>✅ <code>--memory=256M --cpus=1 --pids-limit=64</code> 生效；停止后无残留 veth，可再次启动</td><td>v1.0</td></tr>
+              <tr><td>回读校验</td><td>✅ 设备 <code>boot_b</code> SHA-256 与镜像一致</td><td>v1.0 / v1.1</td></tr>
+              <tr><td>Dolphin / Ark 右键修复</td><td>✅ 菜单立即弹出，压缩/解压子菜单齐全，无 <code>ldd</code> 僵尸</td><td>Ark 25.04.3，Debian 13</td></tr>
+              <tr><td>Chrome / VA-API 视频修复</td><td>✅ 720p、1080p、4K 等 9 组用例软硬解 MD5 一致，各 30/30 帧</td><td>Media Decode 0.5.1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small-note">“通过 <code>droidspaces check</code>”不等于所有可选功能都启用：New mount API 和 IPv6 NAT 明确为 ✗，只是不阻塞已实测的容器路径。</p>
+      </section>
+
+      <section aria-labelledby="limits">
+        <h2 id="limits">未验证与已知限制</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>项目</th><th>当前结论</th></tr></thead>
+            <tbody>
+              <tr><td>相机实际成像</td><td>未实拍验证</td></tr>
+              <tr><td>USB-OTG 外设</td><td>未验证</td></tr>
+              <tr><td>深度睡眠（suspend-to-RAM）与唤醒</td><td>未验证；已测的是息屏/唤醒路径</td></tr>
+              <tr><td>长时间音频稳定性</td><td>未验证；只确认基本端口可用</td></tr>
+              <tr><td>systemd 258+ 发行版</td><td>未验证；4.19 缺 New mount API，需要降级路径或 droidspaces-backports，不能宣称已支持</td></tr>
+              <tr><td>Docker / Podman 嵌套容器</td><td>未验证</td></tr>
+              <tr><td>VP8 硬解</td><td>未验证（测试流生成时编码器不可用）；H.264、HEVC、VP9 已测</td></tr>
+              <tr><td>SysV IPC / IPv6 NAT</td><td><code>SYSVIPC</code>、<code>IP6_NF_NAT</code> 未开启；与 AOSP 兼容矩阵要求冲突</td></tr>
+              <tr><td>New mount API</td><td>Linux 4.19 不提供，<code>droidspaces check</code> 该项 ✗</td></tr>
+              <tr><td>LSPosed（Zygisk）</td><td>APatch 不内置 Zygisk，旧 LSPosed 失效；需 ZygiskNext 或等价方案，未验证</td></tr>
+              <tr><td><code>/vendor/lib/modules</code> 旧模块</td><td>驱动全内建，旧签名模块不再加载；日志中的 <code>module_layout</code> 警告属预期，冷门模块功能未逐个验证</td></tr>
+              <tr><td>其它固件 / OTA</td><td>不支持其它固件；OTA 或换固件后必须重新预检，不要默认兼容</td></tr>
+              <tr><td>初始超级密钥</td><td><code>droidspaces123</code> 是公开临时值，刷完立即修改</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="config">
+        <h2 id="config">内核配置的取舍</h2>
+        <p>最终配置 = 社区树基线 + 三个容器必需项（<code>NF_TABLES</code>、<code>NETFILTER_XT_TARGET_MASQUERADE</code>、<code>CGROUP_NET_PRIO</code>）− <code>NFC_NXP_CTN730</code>。<strong>刻意不开启</strong> <code>SYSVIPC</code> 与 <code>IP6_NF_NAT</code>：它们会触发 AOSP 兼容矩阵校验失败并导致每次开机弹窗。关闭 ctn730 并加入 stub 是为了规避手写笔反复重连与无法息屏；书写通路不受影响。</p>
+        <ul>
+          <li><a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/configs/config-penoff.txt" rel="noopener">configs/config-penoff.txt</a> · 最终配置</li>
+          <li><a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/configs/config.diff" rel="noopener">configs/config.diff</a> · 基线到探索期全量适配的历史差异（含后来被关闭的 <code>SYSVIPC</code>、<code>IP6_NF_NAT</code>；最终以 <code>config-penoff.txt</code> 为准）</li>
+          <li><a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/patches/0001-ctn730-disable-stub.patch" rel="noopener">ctn730 关闭/stub 补丁</a></li>
+          <li><a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/patches/vaapi-kona-512-stride-slice.patch" rel="noopener">VA-API 512 对齐补丁</a>（容器侧驱动补丁，<strong>不是</strong>内核补丁）</li>
+        </ul>
+        <p class="small-note">最终配置文件里的 <code>CONFIG_EXTRA_FIRMWARE_DIR</code> 仍是构建机路径，复现时请按 BUILD 第 5 节改成自己的固件目录。</p>
+      </section>
+
+      <section aria-labelledby="source">
+        <h2 id="source">源码与复现边界</h2>
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr><th>内核源码基线</th><td><a href="https://github.com/smith-dog/kernel-tb371fc" rel="noopener">smith-dog/kernel-tb371fc</a> @ <code>c3df39c507c11eebb124224bd34e3ab701b6d1f3</code></td></tr>
+              <tr><th>本仓库的内核改动</th><td>ctn730 关闭/stub、配置收敛；补丁与最终配置在 <code>patches/</code>、<code>configs/</code></td></tr>
+              <tr><th>工具链</th><td>WSL2 Ubuntu 26.04 + clang 21.1.8 + aarch64 binutils 2.46</td></tr>
+              <tr><th>Root 改动</th><td>KernelPatch 0.14.0（APatch 11307）或 legacy Magisk 27 ramdisk</td></tr>
+              <tr><th>复现与来源说明</th><td><a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/reference/build.md" rel="noopener">从零复现：方法论</a> · <a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/reference/notice.md" rel="noopener">许可、来源与免责</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>本仓库不是完整内核源码的镜像；GPL-2.0 对应的源码获取方式 = 上游仓库的精确提交 + 本仓库的补丁与配置。具体见 <a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/reference/notice.md" rel="noopener">NOTICE</a>。</p>
+      </section>
+
+      <div class="related">
+        <h2>相关页面</h2>
+        <ul>
+          <li><a href="../install/">安装与刷写 →</a></li>
+          <li><a href="../root/">APatch Root 指南 →</a></li>
+          <li><a href="../troubleshooting/">故障排查 →</a></li>
+          <li><a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/reference/compatibility.md" rel="noopener">GitHub 原文 →</a></li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p><strong>TB371FC Droidspaces Kernel</strong> · 社区非官方项目，与 Lenovo、Qualcomm、Droidspaces、APatch 无隶属关系。</p>
+        <p>仅适用于 Lenovo TB371FC + ZUI 16.0.474。刷机有风险，请先备份并核对 SHA-256。</p>
+      </div>
+      <nav aria-label="页脚">
+        <a href="../index.html">首页</a>
+        <a href="../install/">安装</a>
+        <a href="../root/">Root</a>
+        <a href="../troubleshooting/">排障</a>
+        <a href="../en/" lang="en">English</a>
+        <a href="https://github.com/usre13243296/tb371fc-droidspaces/releases/tag/v1.1" rel="noopener">Releases</a>
+        <a href="../llms.txt">llms.txt</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

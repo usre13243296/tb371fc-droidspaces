@@ -5,6 +5,15 @@
 # Run inside WSL2 Ubuntu (root), e.g.:
 #   wsl -d Ubuntu -u root -- bash /mnt/d/tb371fc-droidspaces/scripts/build-kernel.sh
 #
+# NOTE: This is the original build automation, kept as a reference record.
+# It expects the upstream tb371fc/config-v2.2.txt, a local kernel tarball,
+# your own boot backup and firmware files, and several /mnt/d/... paths below.
+# Adjust ROOT / BASE_BOOT / SRC_TARBALL / FW_SRC to your own layout first.
+# The shipping config is configs/config-penoff.txt (variant D); the intermediate
+# boot-droidspaces.img and boot-clean.img are experiment variants, not releases.
+# For the v1.1 APatch image, build variant D and then embed KernelPatch with
+# kptools + stock ramdisk as described in docs/reference/apatch-migration.md.
+#
 # Prerequisites (once):
 #   apt-get install -y build-essential libssl-dev libelf-dev flex bison bc cpio \
 #     unzip device-tree-compiler lz4 zstd kmod gcc-aarch64-linux-gnu \
@@ -14,6 +23,7 @@
 #   SRC_TARBALL  kernel-tb371fc main snapshot (see README for URL + commit)
 #   BOOT_BASE    the device's own boot_b backup (Magisk-patched ramdisk + DTB tail)
 #   FW_DIR       tfa98xx_QS.cnt + tfa98xx_YC.cnt extracted from the device
+#   FW_SRC       optional local directory holding those two .cnt files
 #
 # Outputs
 #   $OUT/Image                 raw arm64 kernel
@@ -26,6 +36,7 @@ ROOT=${ROOT:-/root/tb371fc}
 SRC=$ROOT/src/smith
 OUT=$ROOT/out
 FW=$ROOT/fw
+FW_SRC=${FW_SRC:-/mnt/d/tb371fc-droidspaces/dl/fw}
 BASE_BOOT=${BASE_BOOT:-/mnt/d/tb371fc-droidspaces/backup/20261212-200634-boot_b.img}
 SRC_TARBALL=${SRC_TARBALL:-/mnt/d/tb371fc-droidspaces/dl/smith-main.tar.gz}
 
@@ -61,8 +72,8 @@ PY
 
 # --- 2. firmware the config embeds -------------------------------------------
 # (pull from the device: adb shell su -c 'cp /vendor/firmware/tfa98xx_*.cnt /data/local/tmp/')
-cp -n /mnt/d/tb371fc-droidspaces/dl/fw/tfa98xx_QS.cnt "$FW/" 2>/dev/null || true
-cp -n /mnt/d/tb371fc-droidspaces/dl/fw/tfa98xx_YC.cnt "$FW/" 2>/dev/null || true
+cp -n "$FW_SRC/tfa98xx_QS.cnt" "$FW/" 2>/dev/null || true
+cp -n "$FW_SRC/tfa98xx_YC.cnt" "$FW/" 2>/dev/null || true
 
 # --- 3. build flags -----------------------------------------------------------
 FLAGS=(ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
@@ -104,7 +115,7 @@ python3 tb371fc/tools/repack_boot.py "$BASE_BOOT" \
 # (SYSVIPC / IP6_NF_NAT must be 'n' in compatibility_matrix.5.xml, otherwise the
 #  device shows a "There's an internal problem" dialog on every boot)
 rm -rf "$OUT/clean"; mkdir -p "$OUT/clean"
-cp /root/tb371fc/out/base/.config "$OUT/clean/.config"
+cp "$OUT/base/.config" "$OUT/clean/.config"
 scripts/config --file "$OUT/clean/.config" \
   -e CGROUP_NET_PRIO -e NF_TABLES -e NF_TABLES_INET \
   -e NETFILTER_XT_TARGET_MASQUERADE \
@@ -120,7 +131,7 @@ python3 tb371fc/tools/repack_boot.py "$BASE_BOOT" \
 # storm prevents suspend; the stylus *drawing* path (NVT touch) is unaffected.
 cat > drivers/misc/ctn730_stub.c <<'EOF'
 // SPDX-License-Identifier: GPL-2.0-only
-/* Stubs used when CONFIG_NFC_NXP_CTN730=n (see INCIDENT-pen-suspend.md). */
+/* Stubs used when CONFIG_NFC_NXP_CTN730=n (see docs/troubleshooting/pen-suspend.md). */
 #include <linux/module.h>
 #include <linux/notifier.h>
 

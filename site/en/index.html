@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TB371FC Droidspaces Kernel | Linux containers on Xiaoxin Pad Pro 12.7 (2023)</title>
+  <meta name="description" content="A Linux 4.19.325 kernel for the Lenovo TB371FC (Xiaoxin Pad Pro 12.7 2023, Snapdragon 870): Droidspaces containers, APatch 11307 root, prebuilt boot images, verified limits and install steps. ZUI 16.0.474 only.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#07101c">
+  <link rel="canonical" href="https://usre13243296.github.io/tb371fc-droidspaces/en/">
+  <link rel="alternate" hreflang="zh-CN" href="https://usre13243296.github.io/tb371fc-droidspaces/">
+  <link rel="alternate" hreflang="en" href="https://usre13243296.github.io/tb371fc-droidspaces/en/">
+  <link rel="alternate" hreflang="x-default" href="https://usre13243296.github.io/tb371fc-droidspaces/">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="TB371FC Droidspaces">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:title" content="TB371FC Droidspaces Kernel | Linux containers on Xiaoxin Pad Pro 12.7 (2023)">
+  <meta property="og:description" content="4.19.325 kernel, Droidspaces Linux containers, APatch 11307 root and prebuilt boot images for the Lenovo TB371FC. ZUI 16.0.474 only.">
+  <meta property="og:url" content="https://usre13243296.github.io/tb371fc-droidspaces/en/">
+  <meta property="og:image" content="https://usre13243296.github.io/tb371fc-droidspaces/assets/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TB371FC Droidspaces Kernel | Linux containers on Xiaoxin Pad Pro 12.7">
+  <meta name="twitter:description" content="4.19.325 kernel + Droidspaces + APatch 11307 root. Supported only on Lenovo TB371FC with ZUI 16.0.474.">
+  <meta name="twitter:image" content="https://usre13243296.github.io/tb371fc-droidspaces/assets/og-cover.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://usre13243296.github.io/tb371fc-droidspaces/en/#article",
+        "headline": "TB371FC Droidspaces Kernel: Linux containers on the Lenovo Xiaoxin Pad Pro 12.7 (2023)",
+        "description": "English overview of the TB371FC 4.19.325 kernel for Droidspaces Linux containers with APatch 11307 root: supported firmware, verified features, known limitations and quick install steps.",
+        "inLanguage": "en",
+        "dateModified": "2026-12-16",
+        "image": "https://usre13243296.github.io/tb371fc-droidspaces/assets/og-cover.png",
+        "mainEntityOfPage": "https://usre13243296.github.io/tb371fc-droidspaces/en/",
+        "author": {"@type": "Person", "name": "usre13243296", "url": "https://github.com/usre13243296"}
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://usre13243296.github.io/tb371fc-droidspaces/en/#faq",
+        "inLanguage": "en",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do I need to install Magisk or KernelSU first?",
+            "acceptedAnswer": {"@type": "Answer", "text": "No. Flash boot-APatch-4.19.325.img, install APatch 11307, unlock it with the initial superkey droidspaces123, install the system patch if prompted, change the superkey immediately, and run scripts/apatch-anland-setup.sh before rebooting."}
+          },
+          {
+            "@type": "Question",
+            "name": "Which file should I download?",
+            "acceptedAnswer": {"@type": "Answer", "text": "New users should download tb371fc-droidspaces-v1.1.zip from the v1.1 GitHub Release and extract it. If downloading only one image, choose boot-APatch-4.19.325.img and verify its SHA-256."}
+          },
+          {
+            "@type": "Question",
+            "name": "Does the stylus still work?",
+            "acceptedAnswer": {"@type": "Answer", "text": "Yes, stylus drawing works. The ctn730 wireless-charging controller is deliberately disabled to avoid stylus reconnect loops and blocked suspend, so wireless charging, pairing a new pen and battery display do not work."}
+          },
+          {
+            "@type": "Question",
+            "name": "How do I roll back?",
+            "acceptedAnswer": {"@type": "Answer", "text": "Run scripts/restore-boot.ps1 to flash the newest boot_b.img under backup/, or pass -Image with a specific backup. If boot_b cannot boot, try fastboot --set-active=a from the bootloader. Do not relock the bootloader."}
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://usre13243296.github.io/tb371fc-droidspaces/"},
+          {"@type": "ListItem", "position": 2, "name": "English overview", "item": "https://usre13243296.github.io/tb371fc-droidspaces/en/"}
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="TB371FC Droidspaces home">
+        <span class="brand-mark" aria-hidden="true">T3</span>
+        TB371FC <small>/ Droidspaces</small>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html" aria-current="page" lang="en">English</a>
+        <a href="../index.html" lang="zh-CN">中文</a>
+        <a href="../install/" lang="zh-CN">Install</a>
+        <a href="../root/" lang="zh-CN">Root</a>
+        <a href="../compatibility/" lang="zh-CN">Compatibility</a>
+        <a href="../troubleshooting/" lang="zh-CN">Troubleshooting</a>
+        <a class="nav-repo" href="https://github.com/usre13243296/tb371fc-droidspaces" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container narrow">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="../index.html" lang="zh-CN">首页</a></li>
+          <li aria-current="page">English overview</li>
+        </ol>
+      </nav>
+      <header class="page-header">
+        <span class="eyebrow">English overview · TB371FC · SM8250</span>
+        <h1>Linux containers on the Lenovo Xiaoxin Pad Pro 12.7 (2023)</h1>
+        <p class="lead">A <strong>Linux 4.19.325 kernel for the Lenovo TB371FC</strong> (Snapdragon 870 / SM8250 / kona) that enables <strong>Droidspaces</strong> Linux containers on Android, with <strong>APatch 11307 root</strong> pre-integrated in the recommended boot image.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="https://github.com/usre13243296/tb371fc-droidspaces/releases/tag/v1.1" rel="noopener">Download v1.1 →</a>
+          <a class="btn" href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/README.en.md#quick-start-windows-if-the-tablet-already-has-root" rel="noopener">English quick start</a>
+        </div>
+        <p class="meta">Updated 2026-12-16 · Detailed step-by-step guides are currently in Chinese; commands are copy-paste ready.</p>
+      </header>
+    </div>
+
+    <div class="container narrow article">
+      <div class="notice warning">
+        <p><strong>Supported configuration only:</strong> Lenovo TB371FC (Xiaoxin Pad Pro 12.7 2023), Android 14 / <strong>ZUI 16.0.474</strong>, build <code>TB371FC_CN_OPEN_USER_Q00028.1_U_ZUI_16.0.474_ST_241129</code>, 4K pages, unlocked bootloader, active slot <code>_b</code>. Do not flash another model or firmware. Flashing writes <code>boot_b</code> only; back up first.</p>
+      </div>
+
+      <section aria-labelledby="facts">
+        <h2 id="facts">At a glance</h2>
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr><th>Device</th><td>Lenovo TB371FC — Xiaoxin Pad Pro 12.7 (2023), SM8250 / kona</td></tr>
+              <tr><th>Firmware</th><td>ZUI 16.0.474 / Android 14, build <code>TB371FC_CN_OPEN_USER_Q00028.1_U_ZUI_16.0.474_ST_241129</code></td></tr>
+              <tr><th>Kernel</th><td><code>4.19.325-perf+</code>, non-GKI, drivers built in</td></tr>
+              <tr><th>Kernel source base</th><td><a href="https://github.com/smith-dog/kernel-tb371fc" rel="noopener">smith-dog/kernel-tb371fc</a> @ <code>c3df39c507c11eebb124224bd34e3ab701b6d1f3</code>, GPL-2.0</td></tr>
+              <tr><th>Recommended root</th><td>APatch 11307 + KernelPatch 0.14.0 (Full)</td></tr>
+              <tr><th>Recommended image</th><td><code>boot-APatch-4.19.325.img</code> — adapted kernel + stock ramdisk + KernelPatch</td></tr>
+              <tr><th>Legacy option</th><td><code>boot-nopen-variantD.img</code> — v1.0 image with Magisk 27 ramdisk</td></tr>
+              <tr><th>Container runtime</th><td>Droidspaces; Alpine 3.25 and a Debian 13 + Plasma desktop path were tested</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="verified">
+        <h2 id="verified">Verified features</h2>
+        <ul class="checklist">
+          <li><strong>Boot and stability:</strong> <code>4.19.325-perf+</code>, repeated reboots, no AOSP compatibility-matrix warning, suspend/wake tested.</li>
+          <li><strong>Root and desktop:</strong> APatch 11307 Full works; <code>su</code> runs as uid 0 in <code>u:r:magisk:s0</code> while SELinux stays Enforcing; Anland Plasma works without root-prompt loops.</li>
+          <li><strong>Containers:</strong> Droidspaces MUST HAVE checks pass; Alpine 3.25 boots with its own init as PID 1; DHCP, memory/CPU/PID limits and stop/restart were tested.</li>
+          <li><strong>Hardware:</strong> 120 Hz display, touch, Wi-Fi, Bluetooth, 41 sensors, audio ports, camera services and charging.</li>
+          <li><strong>Container-side fixes:</strong> Ark/Dolphin context menu immediate; Chrome VA-API H.264/HEVC/VP9 software and hardware decode MD5 match across 9 cases from 720p to 4K.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="limits">
+        <h2 id="limits">Known limitations</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Limitation</th><th>Impact</th></tr></thead>
+            <tbody>
+              <tr><td><code>ctn730</code> stylus wireless-charging driver disabled</td><td><strong>Drawing works.</strong> Wireless charging, pairing a new pen and battery display do not. This avoids a suspend-blocking interrupt loop.</td></tr>
+              <tr><td><code>SYSVIPC</code> and <code>IP6_NF_NAT</code> intentionally off</td><td>SysV IPC and IPv6 NAT are unavailable. Enabling them causes the AOSP compatibility-matrix boot warning.</td></tr>
+              <tr><td>No New mount API on Linux 4.19</td><td><code>droidspaces check</code> marks it ✗; tested basic containers still work.</td></tr>
+              <tr><td>No Zygisk under APatch</td><td>LSPosed does not work without ZygiskNext or an equivalent solution.</td></tr>
+              <tr><td>Public temporary superkey</td><td>The APatch image ships with <code>droidspaces123</code>. Change it in APatch settings immediately after setup.</td></tr>
+              <tr><td>Not tested</td><td>Camera capture, USB-OTG, deep-sleep wake, long-run audio, Docker/Podman inside a container, systemd 258+, VP8 hardware decode.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Read the full evidence matrix in the <a href="../compatibility/">compatibility page</a> (Chinese) or the <a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/reference/compatibility.md" rel="noopener">GitHub document</a>.</p>
+      </section>
+
+      <section aria-labelledby="quickstart">
+        <h2 id="quickstart">Quick start (Windows, tablet already rooted)</h2>
+        <p>Download <a href="https://github.com/usre13243296/tb371fc-droidspaces/releases/download/v1.1/tb371fc-droidspaces-v1.1.zip" rel="noopener"><code>tb371fc-droidspaces-v1.1.zip</code></a>, extract it, and run these commands from the extracted root. Stop if preflight or any SHA-256 check fails.</p>
+        <pre><code>powershell -ExecutionPolicy Bypass -File .\scripts\check-device.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\backup-boot.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\flash-boot.ps1
+
+# After reboot: install APatch 11307, unlock it with droidspaces123,
+# install the system patch if prompted, then immediately change the superkey.
+adb install .\APatch-11307.apk
+
+adb push .\scripts\apatch-anland-setup.sh /data/local/tmp/
+adb shell "su -c 'sh /data/local/tmp/apatch-anland-setup.sh'"
+adb reboot</code></pre>
+        <div class="notice"><p><strong>No root after unlocking?</strong> The <code>su</code>-based backup is not available yet, and this bootloader does not support <code>fastboot boot</code>. Read the <a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/getting-started/root-apatch.md" rel="noopener">Root guide</a> (Chinese) before flashing. The first boot after flashing is a good time to make your first backup.</p></div>
+        <p>Rollback: <code>powershell -ExecutionPolicy Bypass -File .\scripts\restore-boot.ps1</code> uses the newest <code>boot_b.img</code> under <code>backup/</code>.</p>
+        <p>SHA-256 for the recommended boot image: <span class="hash">16f8aa0f92aac81d27a3e39d6b65afe0f05574e6f75409bc4bdc7c7c61bd24e0</span></p>
+      </section>
+
+      <section aria-labelledby="changes">
+        <h2 id="changes">What changed in v1.1 and 2026-12-16</h2>
+        <ul class="clean">
+          <li><strong>Root moved to APatch 11307 + KernelPatch 0.14.0</strong> after KernelSU was abandoned for this non-GKI tree and <code>ksud</code> failed to bootstrap on this ROM. No need to install Magisk first.</li>
+          <li><strong>New images:</strong> <code>boot-APatch-4.19.325.img</code> (recommended) and <code>boot-pure-4.19.325.img</code> (patch with your own key). The Magisk 27 image remains as v1.0 legacy.</li>
+          <li><strong>Dolphin/Ark context-menu fix</strong> (2026-12-15): patch the root-cause function and keep Ark plugins enabled; script backs up and can revert.</li>
+          <li><strong>Chrome VA-API green-screen fix</strong> (2026-12-16): the container-side VA driver must use 512-aligned NV12 stride/slice for 64-bit Kona 4.19. This is <em>not</em> a kernel change.</li>
+        </ul>
+        <p><a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/CHANGELOG.md" rel="noopener">Read the full changelog →</a></p>
+      </section>
+
+      <section aria-labelledby="faq">
+        <h2 id="faq">English FAQ</h2>
+        <details open>
+          <summary><span>Do I need to install Magisk or KernelSU first?</span></summary>
+          <p>No. Flash <code>boot-APatch-4.19.325.img</code>, install APatch 11307, unlock it with the initial superkey <code>droidspaces123</code>, install the system patch if prompted, change the superkey immediately, and run <code>scripts/apatch-anland-setup.sh</code> before rebooting.</p>
+        </details>
+        <details>
+          <summary><span>Which file should I download?</span></summary>
+          <p>New users should download <code>tb371fc-droidspaces-v1.1.zip</code> from the v1.1 GitHub Release and extract it. If downloading only one image, choose <code>boot-APatch-4.19.325.img</code> and verify its SHA-256.</p>
+        </details>
+        <details>
+          <summary><span>Does the stylus still work?</span></summary>
+          <p>Yes, stylus drawing works. The ctn730 wireless-charging controller is deliberately disabled to avoid stylus reconnect loops and blocked suspend, so wireless charging, pairing a new pen and battery display do not work.</p>
+        </details>
+        <details>
+          <summary><span>How do I roll back?</span></summary>
+          <p>Run <code>scripts/restore-boot.ps1</code> to flash the newest <code>boot_b.img</code> under <code>backup/</code>, or pass <code>-Image</code> with a specific backup. If <code>boot_b</code> cannot boot, try <code>fastboot --set-active=a</code> from the bootloader. Do not relock the bootloader.</p>
+        </details>
+      </section>
+
+      <section aria-labelledby="docs">
+        <h2 id="docs">Documentation and source</h2>
+        <div class="grid grid-2">
+          <a class="card" href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/README.en.md" rel="noopener">
+            <span class="tag">English</span>
+            <h3>English README →</h3>
+            <p>Full English overview, download table, quick start and documentation map on GitHub.</p>
+          </a>
+          <a class="card" href="../install/">
+            <span class="tag">中文</span>
+            <h3>安装与刷写 →</h3>
+            <p>Complete installation page with preflight, backup, flash, verification, rollback and legacy Magisk steps.</p>
+          </a>
+          <a class="card" href="../compatibility/">
+            <span class="tag">中文</span>
+            <h3>兼容性与验证矩阵 →</h3>
+            <p>Supported firmware, verified hardware/software matrix, known limits and source boundaries.</p>
+          </a>
+          <a class="card" href="../troubleshooting/">
+            <span class="tag">中文</span>
+            <h3>故障排查 →</h3>
+            <p>Chrome VA-API green screen, Dolphin context-menu hang, stylus/suspend loop, DHCP and APatch authorization.</p>
+          </a>
+        </div>
+        <p style="margin-top:1.2rem">Source, patches and license notes: <a href="https://github.com/usre13243296/tb371fc-droidspaces" rel="noopener">GitHub repository</a> · <a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/reference/notice.md" rel="noopener">NOTICE</a> · <a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/reference/build.md" rel="noopener">Build methodology</a>.</p>
+        <p class="small-note">Unofficial community project. Not affiliated with Lenovo, Qualcomm, Droidspaces, APatch or KernelPatch. Kernel is GPL-2.0; stock vendor ramdisk and third-party components are described in NOTICE. Flashing is at your own risk.</p>
+      </section>
+
+      <div class="related">
+        <h2>Switch language</h2>
+        <ul>
+          <li><a href="../index.html" lang="zh-CN">中文首页 →</a></li>
+          <li><a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/README.en.md" rel="noopener">English README on GitHub →</a></li>
+          <li><a href="../llms.txt">llms.txt →</a></li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p><strong>TB371FC Droidspaces Kernel</strong> · Unofficial community project, not affiliated with Lenovo, Qualcomm, Droidspaces or APatch.</p>
+        <p>Lenovo TB371FC + ZUI 16.0.474 only. Flashing is at your own risk; back up and verify SHA-256 first.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="../index.html" lang="zh-CN">中文首页</a>
+        <a href="../install/" lang="zh-CN">安装</a>
+        <a href="../compatibility/" lang="zh-CN">兼容性</a>
+        <a href="../troubleshooting/" lang="zh-CN">排障</a>
+        <a href="https://github.com/usre13243296/tb371fc-droidspaces/releases/tag/v1.1" rel="noopener">Releases</a>
+        <a href="../llms.txt">llms.txt</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

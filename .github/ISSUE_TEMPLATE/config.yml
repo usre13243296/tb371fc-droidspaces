@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 先看 FAQ（安装 / 下载 / 容器 / Root 授权）
+    url: https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/getting-started/faq.md
+    about: 常见问题通常能在这里直接解决。
+  - name: 兼容性与真机验证矩阵
+    url: https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/reference/compatibility.md
+    about: 确认你的设备、固件与功能是否在支持/已验证范围内。
+  - name: 在线文档站
+    url: https://usre13243296.github.io/tb371fc-droidspaces/
+    about: 更易读的安装、Root、兼容性与故障排查入口。
+  - name: 安全问题请走私密渠道
+    url: https://github.com/usre13243296/tb371fc-droidspaces/security/policy
+    about: 不要在公开 Issue 中贴出可利用细节或敏感数据。

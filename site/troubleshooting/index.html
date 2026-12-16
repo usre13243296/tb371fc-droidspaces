@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TB371FC Droidspaces 故障排查｜视频绿屏、Dolphin 右键卡死、手写笔与容器</title>
+  <meta name="description" content="小新 Pad Pro 12.7 2023（TB371FC）Droidspaces 排障：Chrome VA-API 视频绿屏、Dolphin 右键卡 1–2 分钟、手写笔重连与无法息屏、容器 ping 不通、Anland Socket Not Found 的根因与修复。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#07101c">
+  <link rel="canonical" href="https://usre13243296.github.io/tb371fc-droidspaces/troubleshooting/">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="TB371FC Droidspaces">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="TB371FC Droidspaces 故障排查｜视频绿屏、Dolphin 右键卡死、手写笔与容器">
+  <meta property="og:description" content="先定位根因，再修复；每条修复都有命令、证据、回滚与适用版本。">
+  <meta property="og:url" content="https://usre13243296.github.io/tb371fc-droidspaces/troubleshooting/">
+  <meta property="og:image" content="https://usre13243296.github.io/tb371fc-droidspaces/assets/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TB371FC Droidspaces 故障排查">
+  <meta name="twitter:description" content="视频绿屏、Dolphin 右键卡死、手写笔与容器网络：根因、修复、回滚。">
+  <meta name="twitter:image" content="https://usre13243296.github.io/tb371fc-droidspaces/assets/og-cover.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://usre13243296.github.io/tb371fc-droidspaces/troubleshooting/#article",
+        "headline": "TB371FC Droidspaces 故障排查：视频绿屏、Dolphin 右键卡死、手写笔与容器",
+        "description": "Chrome VA-API 视频绿屏、Dolphin/Ark 右键卡死、手写笔反复重连与无法息屏、容器 DHCP/网络、Anland 授权等问题的根因、修复命令与回滚方式。",
+        "inLanguage": "zh-CN",
+        "dateModified": "2026-12-16",
+        "image": "https://usre13243296.github.io/tb371fc-droidspaces/assets/og-cover.png",
+        "mainEntityOfPage": "https://usre13243296.github.io/tb371fc-droidspaces/troubleshooting/",
+        "author": {"@type": "Person", "name": "usre13243296", "url": "https://github.com/usre13243296"}
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "首页", "item": "https://usre13243296.github.io/tb371fc-droidspaces/"},
+          {"@type": "ListItem", "position": 2, "name": "故障排查", "item": "https://usre13243296.github.io/tb371fc-droidspaces/troubleshooting/"}
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="TB371FC Droidspaces 首页">
+        <span class="brand-mark" aria-hidden="true">T3</span>
+        TB371FC <small>/ Droidspaces</small>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../index.html">首页</a>
+        <a href="../install/">安装</a>
+        <a href="../root/">Root</a>
+        <a href="../compatibility/">兼容性</a>
+        <a href="index.html" aria-current="page">排障</a>
+        <a href="../en/" lang="en">English</a>
+        <a class="nav-repo" href="https://github.com/usre13243296/tb371fc-droidspaces" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container narrow">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <ol>
+          <li><a href="../index.html">首页</a></li>
+          <li aria-current="page">故障排查</li>
+        </ol>
+      </nav>
+      <header class="page-header">
+        <span class="eyebrow">Troubleshooting · Root cause first</span>
+        <h1>TB371FC Droidspaces 故障排查</h1>
+        <p class="lead">先判断是哪一层，再动最小的地方。下面的修复都有真机验证、验证命令与回滚方式；不要为了消除日志而关闭 SELinux 或 verity。</p>
+        <p class="meta">适用 Lenovo TB371FC + ZUI 16.0.474 · 最近更新 2026-12-16</p>
+      </header>
+    </div>
+
+    <div class="container narrow article">
+      <div class="notice warning">
+        <p><strong>先做三个只读检查：</strong><code>adb shell uname -r</code>（应为 <code>4.19.325-perf+</code>）、<code>adb shell "su -c 'id; getenforce'"</code>（uid=0、Enforcing）、<code>adb shell "su -c 'droidspaces check'"</code>（MUST HAVE 全过；New mount API、IPv6 NAT 为 ✗ 属已知限制）。</p>
+        <p>如果连系统都进不去，直接按<a href="../install/#step-6">回滚步骤</a>恢复 <code>boot_b</code> 备份，不要在故障状态下继续试。</p>
+      </div>
+
+      <section aria-labelledby="video">
+        <h2 id="video">Chrome 播放视频绿屏、紫条、花屏</h2>
+        <p><strong>适用环境：</strong>Droidspaces Debian 13 容器 + KWin Wayland + Anland，Chrome 158，DroidSpaces Media Decode 0.5.1（VA 驱动 <code>msm_drm_drv_video.so</code> → <code>/dev/video32</code>）。</p>
+        <h3>根因：不是 Anland，也不是本次内核配置</h3>
+        <p>该 VA 驱动把 64 位 Kona 4.19 内核的 <strong>512 对齐 NV12 几何</strong>误当成 128/32 对齐的残留值改小：720p 真实 <code>stride=1536, slice_h=1024</code> 被改成 <code>1280 / 736</code>；1080p 从 <code>2048 / 1536</code> 被改成 <code>1920 / 1088</code>，导致每行错位与 Y/UV 平面偏移。内核源码 <code>msm_media_info.h</code> 在 64 位下定义 stride 与 scanline 对齐均为 512；V4L2 journal 的 <code>sizeimage=2359296 = 1536×1024×3/2</code> 也能当场验算。</p>
+        <h3>修复（在容器内以 root 运行）</h3>
+        <p>进入包含完整包/仓库 <code>scripts/</code> 与 <code>patches/</code> 的目录，然后：</p>
+        <pre><code>bash scripts/tb371fc-fix-vaapi-stride.sh status
+bash scripts/tb371fc-fix-vaapi-stride.sh apply
+# 完全重启 Chrome，或只重启它的 GPU 进程
+bash scripts/video-vaapi-selftest.sh</code></pre>
+        <p>脚本按已安装驱动 build ID（0.5.1 @ <code>d6b16e56</code>）获取同版本源码，应用 <a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/patches/vaapi-kona-512-stride-slice.patch" rel="noopener">512 对齐补丁</a>并重编驱动；<code>apply</code> 只对已知原版 SHA-256 生效，自动备份旧库，<code>revert</code> 可恢复。需要 <code>build-essential pkg-config libva-dev libdrm-dev curl patch</code>，自测还需要 <code>ffmpeg</code>。</p>
+        <div class="notice ok">
+          <p><strong>验证标准：</strong>同一次运行中，FFmpeg 软解 MD5 == 硬解 <code>hwdownload,format=nv12</code> 后转 yuv420p 的 MD5；修复前 720p 用例会 FAIL。已测 9 组：720p/1080p/4K 的 H.264，以及 1280×720 HEVC、VP9 等，各 30/30 帧。</p>
+        </div>
+        <p><strong>回滚：</strong><code>bash scripts/tb371fc-fix-vaapi-stride.sh revert</code>，然后重启 Chrome/GPU 进程。<strong>不要</strong>把 512 当成通用规则；更通用的修法应读取驱动返回的 <code>bytesperline</code>/<code>reserved[0]</code>。VP8 未验证。</p>
+        <p><a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/troubleshooting/video-green-screen.md" rel="noopener">完整证据、日志判读与 9 组结果 →</a> · <a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/methodology/video-vaapi.md" rel="noopener">VA-API 方法论 →</a></p>
+      </section>
+
+      <section aria-labelledby="dolphin">
+        <h2 id="dolphin">Dolphin 右键卡死 1–2 分钟（Ark / Kerfuffle / QProcess）</h2>
+        <p><strong>症状：</strong>Dolphin 中右键文件、侧栏或空白处，菜单 1–2 分钟不出现；鼠标可能转圈。桌面空白处右键正常。用 uinput 虚拟鼠标注入真实 <code>BTN_RIGHT</code> 也能稳定复现，所以不是蓝牙鼠标/触屏的问题。</p>
+        <h3>根因</h3>
+        <p>Ark 的 <code>compressfileitemaction.so</code> / <code>extractfileitemaction.so</code> 首次加载会调用 <code>Kerfuffle::PluginManager::libarchiveHasLzo()</code>，同步执行 <code>ldd</code> 并 <code>waitForFinished()</code>。本机 <code>ldd</code> 立即退出变成僵尸，而 Dolphin 的 Qt 6.8.2 QProcess/forkfd 没有保留 SIGCHLD handler（<code>SigCgt</code> 对应位为 0），退出 pipe 永远没有可读事件，于是只能等两轮 30 秒超时。内核的信号投递与 pidfd 通知经对照测试正常；本机 libarchive 本来也没链接 liblzo。</p>
+        <h3>修复（在 Debian 容器内以 root 运行）</h3>
+        <pre><code>python3 scripts/tb371fc-fix-ark-lzo.py status
+python3 scripts/tb371fc-fix-ark-lzo.py apply
+pkill -x dolphin</code></pre>
+        <p>脚本只对已知的 <code>libkerfuffle.so.25.04.3</code>（Ark <code>4:25.04.3-1</code>）生效：校验 SHA-256 → 备份到 <code>/var/lib/tb371fc-fixes/</code> → 将 <code>libarchiveHasLzo()</code> 改为直接返回 false → 回读验证 → 恢复被禁用的两个 Ark 插件。<code>revert</code> 可恢复备份。</p>
+        <p><strong>验证：</strong>重启 Dolphin 后右键菜单立即弹出，压缩/解压子菜单均存在，卡住事件期间不再出现 <code>ldd</code> 僵尸。若 Ark 升级到新版本，脚本会因 SHA 不匹配而拒绝，需要重新定位函数偏移，不能直接复用旧偏移。</p>
+        <p><a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/troubleshooting/ark-context-menu-hang.md" rel="noopener">完整 GDB 证据、补丁字节与升级注意 →</a> · <a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/methodology/debug-desktop.md" rel="noopener">桌面分层调试方法论 →</a></p>
+      </section>
+
+      <section aria-labelledby="pen">
+        <h2 id="pen">手写笔反复重连、屏幕无法息屏</h2>
+        <p><strong>根因：</strong>社区内核树的 <code>ctn730</code> 驱动（NXP CTN730 NFC 无线充电控制器）按原厂二进制逆向重建；在这台 4.19.325 上状态机无法收敛，约每 0.7 秒在 <code>rf_off → detecting → attach</code> 循环，反复上报 <code>PEN_ATTACH_CHANGED</code>，导致无法进入休眠。对照出厂 boot 可复现消失；<code>unbind ctn730</code> 后息屏立即恢复。</p>
+        <p><strong>规避：</strong>默认镜像统一使用 variant D——关闭 <code>CONFIG_NFC_NXP_CTN730</code>，并用 <code>ctn730_stub.c</code> 提供触控驱动所需的 4 个空实现。</p>
+        <ul class="checklist">
+          <li><strong>保留：</strong>手写笔书写（NVT 触控通路 + 已配对的 Lenovo Precision Pen 3 HID 设备）。</li>
+          <li><strong>失去：</strong>笔的无线充电、配对新笔、电量/连接状态显示。</li>
+          <li><strong>验证：</strong>10 秒内 <code>dmesg | grep -c ctn730</code> 为 0；<code>PEN_ATTACH_CHANGED</code> 为 0；息屏 <code>Dozing</code> 保持 20 秒不回弹；唤醒正常。</li>
+        </ul>
+        <p><strong>想恢复充电/配对：</strong>用 <code>scripts/restore-boot.ps1</code> 临时刷回你的原始 <code>boot_b</code> 备份或完整出厂 boot，完成配对/查看电量后再刷回本内核。不要把它误认为触控笔完全不可用。</p>
+        <p><a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/troubleshooting/pen-suspend.md" rel="noopener">完整定位过程与对照实验 →</a></p>
+      </section>
+
+      <section aria-labelledby="other">
+        <h2 id="other">其它常见问题</h2>
+        <details open>
+          <summary><span>容器里 <code>ping</code> 不通</span></summary>
+          <p>容器里的发行版通常要自己启动 DHCP 客户端，Droidspaces 只负责宿主侧 NAT。Alpine 可先执行：</p>
+          <pre><code>ip -4 addr
+udhcpc -i eth0
+ping -c 2 223.5.5.5</code></pre>
+          <p>先确认容器拿到了 <code>172.28.x.x</code> 之类的地址，再查 DNS / 路由。IPv6 NAT 为 ✗ 属已知限制，基础 IPv4 NAT 已实测可用。</p>
+        </details>
+        <details>
+          <summary><span>Anland 报 <code>Socket Not Found</code> 或反复要 Root</span></summary>
+          <p>这是 APatch 授权上下文或 socket SELinux 规则缺失。确认已运行 <code>scripts/apatch-anland-setup.sh</code> 并重启；Anland 与 Droidspaces 的 <code>sctx</code> 必须是 <code>u:r:magisk:s0</code>，并且存在 <code>anland-apatch-sock</code> 模块的 <code>allow untrusted_app magisk unix_stream_socket { read write }</code> 规则。参见 <a href="../root/#grant">Root 指南 3.3 节</a>。</p>
+        </details>
+        <details>
+          <summary><span>日志出现 <code>module_layout</code>、<code>Unknown control 0x992016</code>、MESA KGSL 警告</span></summary>
+          <p>驱动全内建后 <code>/vendor/lib/modules</code> 的旧签名模块不再加载，<code>module_layout</code> 警告属预期；视频排障中的 <code>Unknown control</code> 只是 4.19 Kona <code>msm_vdec_s_ctrl</code> 的 default 分支打印，KGSL 参数警告在修复后也存在，均非绿屏根因。判断标准应是实际功能是否正常，而不是 grep 到 error 就断定致命。</p>
+        </details>
+        <details>
+          <summary><span>是否应该把 SELinux 改成 Permissive 或关闭 verity？</span></summary>
+          <p><strong>不建议。</strong>这会把兼容性问题变成更隐蔽的稳定性与安全问题。先保留日志，按上述条目或原仓库的方法论分层定位，再修复或回滚。</p>
+        </details>
+      </section>
+
+      <div class="related">
+        <h2>相关页面</h2>
+        <ul>
+          <li><a href="../install/">安装与刷写（含回滚）→</a></li>
+          <li><a href="../root/#grant">APatch 授权与 Socket 规则 →</a></li>
+          <li><a href="../compatibility/">兼容性与已知限制 →</a></li>
+          <li><a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/README.md" rel="noopener">GitHub 文档索引 →</a></li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p><strong>TB371FC Droidspaces Kernel</strong> · 社区非官方项目，与 Lenovo、Qualcomm、Droidspaces、APatch 无隶属关系。</p>
+        <p>仅适用于 Lenovo TB371FC + ZUI 16.0.474。刷机有风险，请先备份并核对 SHA-256。</p>
+      </div>
+      <nav aria-label="页脚">
+        <a href="../index.html">首页</a>
+        <a href="../install/">安装</a>
+        <a href="../root/">Root</a>
+        <a href="../compatibility/">兼容性</a>
+        <a href="../en/" lang="en">English</a>
+        <a href="https://github.com/usre13243296/tb371fc-droidspaces/releases/tag/v1.1" rel="noopener">Releases</a>
+        <a href="../llms.txt">llms.txt</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

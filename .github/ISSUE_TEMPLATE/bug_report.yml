@@ -1,0 +1,97 @@
+name: 问题 / 兼容性报告
+description: 安装、启动、Droidspaces、Anland 桌面或硬件功能异常；请先读 FAQ 和兼容性矩阵。
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢报告。提交前请先读 [FAQ](https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/getting-started/faq.md) 与 [兼容性矩阵](https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/reference/compatibility.md)。**不要贴序列号、IMEI、真实超级密钥、个人备份或 token。**
+  - type: dropdown
+    id: area
+    attributes:
+      label: 问题区域
+      options:
+        - 安装 / 刷写 / 启动
+        - Droidspaces 容器 / 网络
+        - Anland / 桌面
+        - 手写笔 / 息屏
+        - 视频播放
+        - 其它硬件
+        - 文档 / 脚本 / 文档站
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: 完整固件版本串
+      description: "`adb shell getprop ro.build.display.id` 的输出"
+      placeholder: TB371FC_CN_OPEN_USER_Q00028.1_U_ZUI_16.0.474_ST_241129
+    validations:
+      required: true
+  - type: input
+    id: kernel
+    attributes:
+      label: 内核版本
+      description: "`adb shell uname -r` 的输出"
+      placeholder: 4.19.325-perf+
+    validations:
+      required: true
+  - type: dropdown
+    id: root
+    attributes:
+      label: Root 方案
+      options:
+        - APatch 11307 + KernelPatch 0.14.0（推荐）
+        - Magisk 27（v1.0 legacy）
+        - 其它 / 不确定
+    validations:
+      required: true
+  - type: dropdown
+    id: image
+    attributes:
+      label: 刷入的镜像
+      options:
+        - boot-APatch-4.19.325.img
+        - boot-pure-4.19.325.img（自备密钥）
+        - boot-nopen-variantD.img（legacy Magisk）
+        - 没刷 / 不确定
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 按顺序写清每一动作、使用的版本与容器/桌面环境。
+      placeholder: "1. 下载 ...\n2. 运行 ...\n3. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 脱敏日志 / 截图
+      description: 只保留相关片段；不要包含序列号、账号、真实密钥、无线密码或完整个人备份。
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已阅读文档，并确认设备和固件满足硬性支持条件（或正在报告不支持的情况）
+          required: true
+        - label: 我已移除序列号、IMEI、密钥、token 与个人数据
+          required: true
+        - label: 我已核对镜像 SHA-256 和实际使用的版本
+          required: true

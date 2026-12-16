@@ -1,0 +1,15 @@
+# Local build / runtime artifacts
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+backup/
+images/*.img
+images/*.apk
+*.log
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

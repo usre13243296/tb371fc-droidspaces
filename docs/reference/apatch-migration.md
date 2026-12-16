@@ -1,4 +1,8 @@
-# Root 迁移记录：Magisk → APatch（2026-12-15）
+# Root 迁移记录：Magisk → KernelSU（失败）→ APatch（2026-12-15）
+
+> 这是一份**历史决策与验证记录**，解释为什么 v1.1 改用 APatch。当前安装步骤请看
+> [APatch Root 指南](../getting-started/root-apatch.md)；下载与文件校验看
+> [安装与刷写](../getting-started/install.md)。
 
 ## 为什么选 APatch，而不是 KernelSU
 
@@ -53,7 +57,9 @@
 
 1. `fastboot flash boot_b images/boot-nopen-variantD.img`（我们的内核 + Magisk 27 ramdisk）；
 2. 重新安装 `/sdcard/Download/Magisk27.0.apk`（数据仍在 `/data/adb/magisk`）；
-3. 如需 Anland 在 Magisk 下正常，重新装回我们的 `anland-magisk-sock` 模块（见 `INCIDENT` 相关脚本）。
+3. 如需 Anland 在 Magisk 下正常，重新装回 `anland-magisk-sock` 模块并加入
+   `allow untrusted_app magisk unix_stream_socket { read write }` 规则；背景见
+   [手写笔事故记录](../troubleshooting/pen-suspend.md) 与 [Root 指南](../getting-started/root-apatch.md#4-备选magisk-路线v10-legacy)。
 
 ## 遗留事项
 

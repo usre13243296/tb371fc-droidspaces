@@ -1,5 +1,7 @@
 # INCIDENT — 容器 Chrome 视频绿屏/花屏（DroidSpaces VA-API 的 NV12 几何）
 
+[← 返回 README](../../README.md) · [FAQ](../getting-started/faq.md) · [兼容性](../reference/compatibility.md)
+
 日期：2026-12-16  
 设备：Lenovo TB371FC（SM8250 / 骁龙 870，Kona 4.19），ZUI 16.0.474  
 环境：Droidspaces 的 Debian 13 容器 + KWin Wayland + Anland，Google Chrome 158.0.8127.107  
@@ -14,7 +16,7 @@ VA 驱动。它把 64 位 Kona 内核的 512 对齐 NV12 几何当成了 128/32 
 - 每行错位 + Y/UV 平面偏移 → 绿屏/紫条/闪屏
 
 方法是先用 V4L2 `sizeimage` 验算，再用 FFmpeg 的软解/硬解 MD5 对照确认；完整通用方法见
-[VIDEO-VAAPI-METHODOLOGY.md](VIDEO-VAAPI-METHODOLOGY.md)。
+[视频 VA-API 方法论](../methodology/video-vaapi.md)。
 
 ## 1. 证据
 
@@ -68,7 +70,7 @@ VA 驱动。它把 64 位 Kona 内核的 512 对齐 NV12 几何当成了 128/32 
 ## 2. 修复实现
 
 只改 **DroidSpaces Media Decode 0.5.1** 的 `vaapi-driver/src/v4l2_backend.c`（`setup_capture`），
-补丁：[patches/vaapi-kona-512-stride-slice.patch](patches/vaapi-kona-512-stride-slice.patch)。
+补丁：[patches/vaapi-kona-512-stride-slice.patch](../../patches/vaapi-kona-512-stride-slice.patch)。
 
 ```diff
 -        int want_stride = (d->w + 127) & ~127;
@@ -82,7 +84,7 @@ VA 驱动。它把 64 位 Kona 内核的 512 对齐 NV12 几何当成了 128/32 
 - 第一处保留驱动正确返回的 512 对齐 stride（1536/2048/4096），不再“纠正”到 128 对齐；
 - 第二处让 8bit NV12 的 slice_height 用 512 行对齐（720→1024、1080→1536、2160→2560）。
 
-流程（完整脚本在 [scripts/tb371fc-fix-vaapi-stride.sh](scripts/tb371fc-fix-vaapi-stride.sh)）：
+流程（完整脚本在 [scripts/tb371fc-fix-vaapi-stride.sh](../../scripts/tb371fc-fix-vaapi-stride.sh)）：
 
 1. 读 `vainfo | grep 'Driver version'` 的 build ID，取同版本源码
    （`d6b16e56b078d457a304fef08e6e59968a6acbd4`，0.5.1）；

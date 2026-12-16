@@ -1,8 +1,10 @@
-# 事故记录：手写笔反复重连 + 无法息屏（已定位、已提供规避版本）
+# 事故记录：手写笔反复重连 + 无法息屏（已定位、已在默认镜像中规避）
+
+[← 返回 README](../../README.md) · [FAQ](../getting-started/faq.md) · [兼容性](../reference/compatibility.md)
 
 日期：2026-12-12
 影响内核：`4.19.325-perf+`（社区树 smith-dog/kernel-tb371fc，含/不含 Droidspaces 选项均复现）
-状态：**已在 `boot-nopen-variantD.img` 中规避**；出厂内核完全正常。
+状态：**已在 variant D（v1.1 的 `boot-APatch-4.19.325.img`、`boot-pure-4.19.325.img` 与 v1.0 legacy `boot-nopen-variantD.img` 共用同一适配内核）中规避**；出厂内核完全正常。
 
 ## 症状
 
@@ -93,6 +95,6 @@ variant D 实测：
 
 ## 如果要恢复笔的充电/配对功能
 
-1. 临时刷 `boot-clean-variantC.img`（或出厂 boot）→ 配对/查看电量后再刷回 variant D；
+1. 用 `scripts/restore-boot.ps1` 临时刷回你的原始 `boot_b` 备份（或完整出厂 boot）→ 配对/查看电量后再刷回本内核；
 2. 或等待彻底修复：需要把 `ctn730.c` 状态机与这支笔的真实握手时序对齐（例如
    对照原厂 `ctn730.ko`/内核反汇编逐指令修正），工作量大且需要反复真机验证。

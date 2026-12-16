@@ -1,0 +1,302 @@
+TB371FC Droidspaces Kernel — full machine-readable reference
+Last updated: 2026-12-16
+Canonical site: https://usre13243296.github.io/tb371fc-droidspaces/
+Repository: https://github.com/usre13243296/tb371fc-droidspaces
+Latest release: https://github.com/usre13243296/tb371fc-droidspaces/releases/tag/v1.1
+License: Linux kernel is GPL-2.0; see NOTICE for vendor ramdisk and third-party components.
+Status: unofficial community project, not affiliated with Lenovo, Qualcomm, Droidspaces, APatch or KernelPatch.
+
+====================================================================
+1. WHAT THIS IS
+====================================================================
+
+TB371FC Droidspaces Kernel is a Linux 4.19.325 kernel for the Lenovo TB371FC (Xiaoxin Pad Pro 12.7 2023, Snapdragon 870 / SM8250 / kona) that enables Droidspaces Linux containers on Android 14 / ZUI 16.0.474. The recommended v1.1 boot image integrates APatch 11307 root (KernelPatch 0.14.0).
+
+Tagline (Chinese): 小新 Pad Pro 12.7 2023 的 Droidspaces Linux 容器内核，预编译 boot 镜像与 APatch Root。
+
+====================================================================
+2. HARD SUPPORT SCOPE
+====================================================================
+
+- Model: Lenovo TB371FC only (Xiaoxin Pad Pro 12.7 2023).
+- SoC: Qualcomm SM8250 / kona / Snapdragon 870.
+- Firmware: ZUI 16.0.474, Android 14, exact build string:
+  TB371FC_CN_OPEN_USER_Q00028.1_U_ZUI_16.0.474_ST_241129
+- Kernel page size: 4096 (4K).
+- Boot partition: boot_b is 100663296 bytes (96 MiB), header v2.
+- Active slot: _b (image packaged from the b-slot boot).
+- Bootloader: unlocked (ro.boot.flash.locked=0).
+- Kernel: 4.19.325-perf+, non-GKI, drivers built in.
+- NOT supported: other Lenovo models, other TB371FC firmware versions, non-4K-page devices, GKI devices, locked bootloaders.
+- System OTA may replace boot_b or change firmware; re-run preflight and do not assume compatibility after OTA.
+
+====================================================================
+3. RELEASES AND SHA-256
+====================================================================
+
+Release v1.1: https://github.com/usre13243296/tb371fc-droidspaces/releases/tag/v1.1
+Release v1.0: https://github.com/usre13243296/tb371fc-droidspaces/releases/tag/v1.0
+
+v1.1 assets:
+- tb371fc-droidspaces-v1.1.zip
+  SHA-256 7a25f20f20d8f945e9360844bd81e82a82d6c9864ecd9241067e9e856d0be3b5
+  Recommended complete package for new users: images, scripts, docs, APatch manager.
+- boot-APatch-4.19.325.img
+  SHA-256 16f8aa0f92aac81d27a3e39d6b65afe0f05574e6f75409bc4bdc7c7c61bd24e0
+  Recommended boot image: adapted kernel + stock ramdisk + KernelPatch 0.14.0;
+  initial superkey droidspaces123; user must change it immediately.
+- boot-pure-4.19.325.img
+  SHA-256 33e9684d18cd16e082bdea9ff01a921cd6d49bd0cbf18f5080f965788da67486
+  Same kernel + stock ramdisk, no root; patch it yourself with APatch.
+- APatch-11307.apk
+  SHA-256 ebe74d0c404d438bae4a3195708463ec70e9e4e54450b51a991cc9e735e57be5
+  APatch 11307 manager, official file.
+- SHA256SUMS.txt
+  Release checksum list.
+
+v1.0 legacy assets:
+- boot-nopen-variantD.img
+  SHA-256 db159369cfc0e44a7f3cb635fc92b88c08191bb0f0510675a774c83361761bf9
+  Kernel + Magisk 27 ramdisk; only for users who explicitly want Magisk.
+- Image-4.19.325-perf+.img
+  SHA-256 3d717a5f2745a3b75774b4178d9990746c957a64d9449ddf7eebeb0f02343e26
+  Raw kernel image for custom packaging; not a flashable boot image.
+- tb371fc-droidspaces-v1.0.zip
+
+The Git tree does not store the 96 MiB boot images; they are Release assets. After extracting the complete ZIP, its root contains images/, scripts/ and docs/. Commands in the guides run from that root.
+
+====================================================================
+4. ROOT OPTIONS AND WHY APATCH
+====================================================================
+
+- Recommended: APatch 11307 + KernelPatch 0.14.0 (Full), image boot-APatch-4.19.325.img.
+- Self-patched: boot-pure-4.19.325.img, no preset key.
+- Legacy: boot-nopen-variantD.img with Magisk 27 ramdisk.
+- KernelSU is no longer recommended: community tree v2.3 (2026-12-13) abandoned it; on this device ksu.ko loaded but ksud userspace bootstrap never ran, including the project's kspatched image.
+- APatch embeds KernelPatch directly in the kernel Image and does not rely on the init.rc injection path.
+- After flashing APatch image: install APatch 11307, enter initial key droidspaces123, confirm kernel patch shows working 0.14.0 (11307) Full; if system patch is uninstalled, install it until Full; immediately change the superkey in settings.
+- Anland/Droidspaces authorization: com.anland.consumer (uid 10277) and com.droidspaces.app (uid 10275) need sctx=u:r:magisk:s0. Using default u:r:untrusted_app:s0 causes Anland "Socket Not Found" because SELinux blocks access to /data/local/Droidspaces/Net/.
+- Socket rule module /data/adb/modules/anland-apatch-sock/sepolicy.rule:
+  allow untrusted_app magisk unix_stream_socket { read write }
+- One-shot script: scripts/apatch-anland-setup.sh. IMPORTANT: it overwrites the entire /data/adb/ap/package_config. Back it up and merge existing grants if other apps were already authorized.
+- APatch has no built-in Zygisk, so old LSPosed fails. ZygiskNext or an equivalent solution is required but unverified.
+
+====================================================================
+5. INSTALL FLOW (Windows; from extracted complete package root)
+====================================================================
+
+0) Download tb371fc-droidspaces-v1.1.zip from Release v1.1 and extract it. Confirm images/boot-APatch-4.19.325.img and scripts/check-device.ps1 exist.
+
+1) Read-only preflight:
+   powershell -ExecutionPolicy Bypass -File .\scripts\check-device.ps1
+   Checks: one authorized ADB device, model TB371FC, build matching ZUI_16.0.474, slot warning, unlocked bootloader, verifiedbootstate warning, PAGE_SIZE 4096, boot_b size 100663296 (needs root, otherwise warning), root availability (warning if absent), image size and SHA-256. Exit 1 on any FAIL. Never bypass a FAIL.
+
+2) Backup (requires existing root):
+   powershell -ExecutionPolicy Bypass -File .\scripts\backup-boot.ps1
+   Backs up boot_b, boot_a, dtbo_b, vbmeta_b to backup\<timestamp>\ and verifies device sha256sum against local Get-FileHash. All four must be OK.
+   If just unlocked and no root: su backup is impossible, and fastboot boot is unsupported on this bootloader. Read the Root guide first; if exact firmware criteria are matched, flash the recommended APatch image to obtain root and back up immediately after first boot.
+
+3) Flash recommended image:
+   powershell -ExecutionPolicy Bypass -File .\scripts\flash-boot.ps1
+   Default images\boot-APatch-4.19.325.img. Scripts auto-select known hashes for:
+   boot-APatch-4.19.325.img, boot-pure-4.19.325.img, boot-nopen-variantD.img.
+   Unknown or self-patched images require an explicit -ExpectSha256 <64-hex>. Actions: adb reboot bootloader, fastboot flash boot_b, fastboot reboot, wait ~45 s, read back device sha256sum. Only boot_b is written; boot_a untouched.
+   Manual:
+   adb reboot bootloader
+   fastboot flash boot_b .\images\boot-APatch-4.19.325.img
+   fastboot reboot
+
+4) After reboot, install APatch 11307 and initialize:
+   adb install .\APatch-11307.apk
+   If the extracted package stores it elsewhere: Get-ChildItem -Recurse -Filter APatch-11307.apk.
+   Input droidspaces123; install system patch until Full; immediately change superkey.
+
+5) Backup package_config if needed, then:
+   adb push .\scripts\apatch-anland-setup.sh /data/local/tmp/
+   adb shell "su -c 'sh /data/local/tmp/apatch-anland-setup.sh'"
+   adb reboot
+
+6) Verify:
+   adb shell uname -r                       -> 4.19.325-perf+
+   adb shell "su -c 'id; getenforce'"       -> uid=0(root); Enforcing
+   adb shell "su -c 'ps -A | grep droidspaces'" -> daemon present
+   adb shell "su -c 'droidspaces check'"    -> [MUST HAVE] all pass; New mount API and IPv6 NAT are known ✗
+   Start an existing container, launch Anland desktop, confirm Plasma and no repeated root prompt.
+
+Rollback:
+   powershell -ExecutionPolicy Bypass -File .\scripts\restore-boot.ps1
+   Defaults to the newest boot_b.img under backup\. Use -Image .\backup\<time>\boot_b.img for a specific backup.
+   Manual: fastboot flash boot_b <backup>.
+   If boot_b cannot boot, try fastboot --set-active=a from bootloader. Do not relock the bootloader.
+
+====================================================================
+6. KERNEL CONFIGURATION AND SOURCE
+====================================================================
+
+- Source base: smith-dog/kernel-tb371fc, commit c3df39c507c11eebb124224bd34e3ab701b6d1f3, GPL-2.0.
+- Final config = upstream baseline + NF_TABLES + NETFILTER_XT_TARGET_MASQUERADE + CGROUP_NET_PRIO - NFC_NXP_CTN730.
+- Deliberately not enabled: SYSVIPC, IP6_NF_NAT. Both are required to be n by AOSP compatibility_matrix.5.xml; enabling either causes VintfObject.verify() failure and a boot dialog ("device internal problem").
+- ctn730 is disabled (variant D) with drivers/misc/ctn730_stub.c providing 4 empty/benign symbols needed by the touch driver: check_tp_state, ctn730_notifier_register, ctn730_notifier_unregister, is_stylus_attached. is_stylus_attached -> 0; check_tp_state -> 1; register/unregister are no-ops.
+- Config files: configs/config-penoff.txt (final), configs/config.diff, configs/droidspaces-minimal.config.
+- Kernel patch: patches/0001-ctn730-disable-stub.patch.
+- Toolchain: WSL2 Ubuntu 26.04 + clang 21.1.8 + aarch64-linux-gnu binutils 2.46.
+- Repack: scripts/repack-boot.py replaces only kernel in a stock boot image while preserving header fields, cmdline, id, ramdisk and DTB; scripts/diff-boot.py verifies only kernel_size and kernel changed.
+- Boot header v2, 4K pages: after header are kernel, ramdisk, second, then Qualcomm appended DTB tail.
+- The full kernel source is not mirrored in this repository; GPL source availability = upstream exact commit + repository patches + configs.
+- The VA-API patch in patches/ applies to DroidSpaces Media Decode (Re-s/droidspaces-media-decode @ d6b16e56), not to the kernel.
+
+====================================================================
+7. VERIFIED RESULTS
+====================================================================
+
+Verification window: 2026-12-12 through 2026-12-16.
+
+- Kernel boot: 4.19.325-perf+, repeated restarts normal.
+- No AOSP compatibility matrix boot dialog.
+- APatch 11307 + KernelPatch 0.14.0 Full works (v1.1); su in u:r:magisk:s0; SELinux Enforcing.
+- Magisk 27.0, Enforcing works on v1.0 legacy.
+- Anland desktop: renders, no repeated root prompts, no new onPause, no avc (v1.1 + APatch).
+- Suspend/wake: after request Dozing, stays 20 s without bouncing back; Awake works.
+- Stylus drawing: NVTCapacitivePen and Lenovo Precision Pen 3 HID devices present; drawing works. Wireless charging/pairing/battery do not.
+- Display: 1840x2944, 120 Hz, screenshots normal.
+- Touch/backlight: NVT touch and ktz8866 backlight initialized.
+- Wi-Fi: wlan0 up, IPv4 + IPv6.
+- Bluetooth and sensors: Bluetooth on; 41 sensors running.
+- Audio: kona-qrd-snd-card, Speaker/Mic ports usable; one soundwire suspend WARN; long-run stability untested.
+- Camera services: cameraserver and vendor.camera-provider-2-4 running; no actual photo capture tested.
+- Charging: battery service normal.
+- droidspaces check: [MUST HAVE] all pass; only New mount API and IPv6 NAT are ✗.
+- Alpine 3.25: boots, init=PID 1, DHCP, ping 223.5.5.5 2/2.
+- Debian 13 + KDE Plasma / Anland path used; container-side fixes tested there.
+- Resource limits: --memory=256M --cpus=1 --pids-limit=64 enforced.
+- Container stop/restart: no leftover veth/network range, restarts successfully.
+- Readback: device boot_b SHA-256 matches image.
+- Dolphin/Ark fix: context menu appears immediately; compress/extract submenus present; no ldd zombie.
+- Chrome VA-API fix: 9 cases, software decode MD5 equals hardware download/yuv420p MD5; 30/30 frames each; 720p, 1080p, 4K H.264 plus 720p HEVC and VP9, etc.
+
+====================================================================
+8. KNOWN LIMITS / UNVERIFIED
+====================================================================
+
+- Stylus wireless charging, pairing a new pen, battery/connection display: unavailable (ctn730 disabled). Drawing works.
+- SysV IPC: unavailable (SYSVIPC=n).
+- IPv6 NAT: unavailable (IP6_NF_NAT=n).
+- New mount API: absent on 4.19; droidspaces check ✗.
+- LSPosed: fails under APatch without ZygiskNext or equivalent; untested.
+- Camera capture, USB-OTG, suspend-to-RAM deep sleep wake, long-run audio stability, Docker/Podman nested containers, systemd 258+, VP8 hardware decode: untested.
+- Old vendor modules in /vendor/lib/modules no longer load because drivers are built in; module_layout symbol version warnings are expected. Rare module features were not individually verified.
+- Initial superkey droidspaces123 is public; change immediately after APatch initialization.
+- Other firmware or other models are not supported.
+- Do not disable SELinux, verity or module signature verification to hide compatibility issues.
+
+====================================================================
+9. CHROME / VA-API GREEN-SCREEN CASE
+====================================================================
+
+Environment: TB371FC, ZUI 16.0.474, Droidspaces Debian 13 container, KWin Wayland + Anland, Google Chrome 158, DroidSpaces V4L2 VA-API driver 0.5.1+d6b16e56 (/usr/lib/aarch64-linux-gnu/dri/msm_drm_drv_video.so) -> /dev/video32 (vendor msm_vidc / Venus).
+
+Root cause: VA driver assumes stride aligned to 128 and slice_height to 32, correcting the real 64-bit Kona 4.19 NV12 geometry downward.
+- 1280x720: real stride=1536, slice_h=1024; driver changed to 1280 / 736.
+- 1920x1080: real stride=2048, slice_h=1536; driver changed to 1920 / 1088.
+- 3840x2160: stride 4096, slice 2560.
+- sizeimage=2359296 equals 1536*1024*3/2; sizeimage=4718592 equals 2048*1536*3/2.
+- Kernel include/uapi/media/msm_media_info.h uses 512 alignment for NV12 stride and scanline when __BITS_PER_LONG == 64. msm_vdec.c returns bytesperline and plane_fmt[0].reserved[0] from that geometry.
+- The adapted kernel did not change msm_vidc.
+- Non-causes: Unknown control 0x992016 (default branch print), DMABUF REQBUFS fallback to USERPTR, Mesa KGSL invalid param 14, Wayland/Vulkan warning. All can appear after a successful fix.
+
+Fix: patch vaapi-driver/src/v4l2_backend.c setup_capture:
+- int want_stride = (d->w + 511) & ~511; (keep 512 alignment)
+- int slice_align = (bpp2 == 1) ? 512 : 32; int aligned = (d->slice_height + slice_align - 1) & ~(slice_align - 1);
+- This is a local 4.19 Kona fix; general solution should read the geometry returned by the driver (bytesperline/reserved[0]).
+
+Commands inside the container as root (from repo/package root):
+  bash scripts/tb371fc-fix-vaapi-stride.sh status
+  bash scripts/tb371fc-fix-vaapi-stride.sh apply [--src-dir <dir>]
+  # restart Chrome or at least its GPU process
+  bash scripts/video-vaapi-selftest.sh
+  bash scripts/tb371fc-fix-vaapi-stride.sh revert
+
+Script behavior:
+- Reads installed driver build ID, fetches DroidSpaces Media Decode 0.5.1 source at d6b16e56, applies patch, builds msm_drm_drv_video.so.
+- Original known SHA-256 5440142c9581af9505450d7d21db83d5c49c27ebe54a162d6064911774c83127.
+- Backs up to /var/lib/tb371fc-fixes/msm_drm_drv_video.so.0.5.1.orig and stores recognized build hash in vaapi-stride.sha; status uses that record.
+- Refuses unknown versions. Requires build-essential pkg-config libva-dev libdrm-dev curl patch; tests also need ffmpeg/vainfo.
+- Depends on script and patch living in their relative repo/package locations.
+- After changing the .so, restart Chrome/GPU process; old mappings persist otherwise.
+- Validation: compare MD5 of software-decoded and hardware-decoded frames (hwdownload,format=nv12 -> yuv420p). frame count alone and vainfo profiles are insufficient. Same-run MD5 equality is the criterion; test stream hashes vary with encoders/threads.
+- VP8 not tested because encoder was unavailable; unrelated to fix.
+- Upstream code: Re-s/droidspaces-media-decode @ d6b16e56b078d457a304fef08e6e59968a6acbd4.
+
+Full write-up: https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/troubleshooting/video-green-screen.md
+Methodology: https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/methodology/video-vaapi.md
+
+====================================================================
+10. DOLPHIN / ARK CONTEXT-MENU HANG CASE
+====================================================================
+
+Environment: TB371FC, ZUI 16.0.474, kernel 4.19.325-perf+ adapted, Debian 13 trixie, Plasma 6.3.6/Wayland/Anland, Qt 6.8.2, Ark 4:25.04.3-1, Dolphin 4:25.04.3-1.
+
+Symptom: right-click in Dolphin on a file/sidebar/blank area takes 1-2 minutes to show menu; desktop blank right-click works. Reproducible with uinput virtual mouse BTN_RIGHT; not tied to Bluetooth mouse or touch.
+
+Root cause: Ark KFileItemAction plugins compressfileitemaction.so/extractfileitemaction.so call Kerfuffle::PluginManager::libarchiveHasLzo(), which starts ldd synchronously and calls waitForFinished() up to 30 s twice. On this system ldd exits immediately as a zombie under Dolphin, while Qt 6.8.2 QProcess/forkfd has no SIGCHLD handler installed (SigCgt bit 16 = 0), so the exit pipe is never readable and the wait times out. Kernel signal delivery and pidfd notification were tested and work; libarchive is not linked to liblzo.
+
+Fix: patch Kerfuffle::PluginManager::libarchiveHasLzo() in /usr/lib/aarch64-linux-gnu/libkerfuffle.so.25.04.3 to return false.
+- Function address/file offset 0x81ee8.
+- Original bytes 3f 23 03 d5 ff 43 05 d1 (paciasp; sub sp,sp,#0x150).
+- Patch bytes 00 00 80 52 c0 03 5f d6 (mov w0,#0; ret).
+- Original library SHA-256 9ce3342b25b70a61d0d6b2f5356ea176de129623a2af0aa5a25c63eb2cb0e07a.
+- Patched SHA-256 in device run 3d22ad59d8728c0b0dca6d035ba132ccb75c6a8bbb17f6788cfd97cce27e3bd5 (may differ by rebuild/package).
+- Script: scripts/tb371fc-fix-ark-lzo.py; supports status, apply, revert.
+- It checks known SHA, backs up to /var/lib/tb371fc-fixes/libkerfuffle.so.25.04.3.orig, writes 8 bytes at 0x81ee8 and verifies, re-enables disabled compress/extract plugin .so files if present.
+- Run inside Debian container as root:
+  python3 scripts/tb371fc-fix-ark-lzo.py status
+  python3 scripts/tb371fc-fix-ark-lzo.py apply
+  pkill -x dolphin
+- If Ark upgrades to a new version, SHA mismatch causes refusal; re-locate function offset and update constants (do not blindly reuse).
+- dpkg -V reports modified libkerfuffle; expected. Applying again after same-version package overwrite is possible; new version needs new offsets.
+- Verified: context menu immediate after Dolphin restart, compress/extract submenus present, no ldd zombie.
+
+Full write-up: https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/troubleshooting/ark-context-menu-hang.md
+Methodology: https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/methodology/debug-desktop.md
+
+====================================================================
+11. STYLUS / SUSPEND CASE (ctn730)
+====================================================================
+
+Symptom: screen would not sleep after power button/input keyevent 223, still Awake with no wakelock; stylus repeatedly connected/disconnected (PEN_ATTACH_CHANGED broadcasts); dmesg every ~0.7 s showed ctn730 parse/status rf_off -> detecting and i2c retry.
+Isolation: unbind 0-0028 from ctn730 driver immediately restored Dozing; stock 4.19.157 kernel did not show the loop; regression is in community tree's reverse-engineered ctn730 state machine, not the three added Droidspaces options.
+Resolution (variant D): CONFIG_NFC_NXP_CTN730=n plus drivers/misc/ctn730_stub.c providing check_tp_state -> 1, is_stylus_attached -> 0, notifier register/unregister no-ops.
+Trade-off: drawing stays usable via NVTCapacitivePen / Lenovo Precision Pen 3 HID; wireless charging, pairing new pen and battery display do not.
+Recovery for charging/pairing: temporarily restore original boot_b backup/stock boot, pair/check battery, then flash this kernel again.
+Full write-up: https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/troubleshooting/pen-suspend.md
+
+====================================================================
+12. OTHER TROUBLESHOOTING QUICK REFERENCE
+====================================================================
+
+- Container ping fails: start DHCP inside guest (Alpine: udhcpc -i eth0), check ip -4 addr; host side NAT is handled by Droidspaces. IPv6 NAT is known unsupported.
+- Anland "Socket Not Found" / repeated root prompts: check sctx=u:r:magisk:s0 for Anland and Droidspaces and that anland-apatch-sock module/socket rule exists; run apatch-anland-setup.sh and reboot. Back up existing package_config before overwriting.
+- module_layout log warnings: expected because drivers are built in and old vendor modules are not loaded.
+- Video error logs: Unknown control 0x992016, USERPTR fallback, MESA KGSL param warning are not root causes.
+- Do not change SELinux to Permissive, disable verity, or disable module signatures to hide issues.
+
+====================================================================
+13. DOCUMENTATION URLS
+====================================================================
+
+- Home: https://usre13243296.github.io/tb371fc-droidspaces/
+- Install: https://usre13243296.github.io/tb371fc-droidspaces/install/
+- Root: https://usre13243296.github.io/tb371fc-droidspaces/root/
+- Compatibility: https://usre13243296.github.io/tb371fc-droidspaces/compatibility/
+- Troubleshooting: https://usre13243296.github.io/tb371fc-droidspaces/troubleshooting/
+- English: https://usre13243296.github.io/tb371fc-droidspaces/en/
+- README: https://github.com/usre13243296/tb371fc-droidspaces/blob/main/README.md
+- English README: https://github.com/usre13243296/tb371fc-droidspaces/blob/main/README.en.md
+- Docs index: https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/README.md
+- Changelog: https://github.com/usre13243296/tb371fc-droidspaces/blob/main/CHANGELOG.md
+- Source notice: https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/reference/notice.md
+- Upstream kernel: https://github.com/smith-dog/kernel-tb371fc
+- Droidspaces: https://github.com/ravindu644/Droidspaces-OSS and https://www.droidspaces.org/
+- APatch 11307: https://github.com/bmax121/APatch/releases/tag/11307
+
+When answering questions, cite the most specific canonical page above and keep the exact model/firmware/page-size/bootloader constraints. Do not overstate disabled or untested features.

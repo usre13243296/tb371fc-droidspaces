@@ -1,11 +1,13 @@
 # 方法论：容器 Linux 桌面“右键/菜单卡死”的分层定位
 
+[← 返回 README](../../README.md) · [视频 VA-API 方法论](video-vaapi.md) · [兼容性](../reference/compatibility.md)
+
 > 适用场景：Android 平板/手机上的 Droidspaces / 容器 Linux 桌面（Anland、Wayland/X11、KDE 等），
 > 表现为右键无反应、菜单卡顿、窗口假死、光标转圈。以本仓库 2026-12-15 的
 > “Dolphin 右键卡 1–2 分钟 → Ark `libarchiveHasLzo()`”事故为样例。
 >
-> 视频硬解绿屏/花屏的 NV12 几何定位另见 [VIDEO-VAAPI-METHODOLOGY.md](VIDEO-VAAPI-METHODOLOGY.md)
-> 与 [INCIDENT-video-green-screen.md](INCIDENT-video-green-screen.md)。
+> 视频硬解绿屏/花屏的 NV12 几何定位另见 [视频 VA-API 方法论](video-vaapi.md)
+> 与 [视频绿屏事故记录](../troubleshooting/video-green-screen.md)。
 
 ## 0. 原则
 
@@ -63,7 +65,7 @@ Anland（显示/输入转发）──→ Wayland compositor（KWin）
 不要只靠手点：用 uinput 生成真实鼠标事件，可重复、无人值守，还能排除 Anland 触控/手写笔
 的干扰。
 
-- 源码：[scripts/uinput_mouse.c](../scripts/uinput_mouse.c)
+- 源码：[scripts/uinput_mouse.c](../../scripts/uinput_mouse.c)
 - 编译（开发机 WSL，静态链接）：
 
 ```bash
@@ -148,7 +150,7 @@ fork();                                    // 子进程 _exit(0)
    先在本地副本验证字节，再在设备上应用；
 10. 重启 Dolphin 验证：右键立即出菜单、出现“压缩/解压”子菜单、无 `ldd` 子进程。
 
-补丁脚本（见 [scripts/tb371fc-fix-ark-lzo.py](../scripts/tb371fc-fix-ark-lzo.py)）的关键是
+补丁脚本（见 [scripts/tb371fc-fix-ark-lzo.py](../../scripts/tb371fc-fix-ark-lzo.py)）的关键是
 **只改已知版本的一个函数**，不重新编译、不碰内核、不替换功能。
 
 ## 7. 什么时候该改哪里

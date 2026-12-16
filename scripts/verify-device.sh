@@ -16,8 +16,9 @@ say "kernel actually running"
 adb shell uname -a
 adb shell cat /proc/version
 
-say "root (Magisk)"
-adb shell 'su -c "id; magisk -V"' 2>&1
+say "root (APatch recommended; Magisk legacy)"
+adb shell 'su -c "id"' 2>&1
+adb shell 'su -c "command -v apd >/dev/null 2>&1 && echo apatch-userspace-present; command -v magisk >/dev/null 2>&1 && magisk -V"' 2>&1
 
 say "SELinux"
 adb shell 'su -c getenforce'

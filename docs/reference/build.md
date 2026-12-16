@@ -1,7 +1,12 @@
 # 从零复现：方法论
 
+[← 返回 README](../../README.md) · [安装与刷写](../getting-started/install.md) · [兼容性](compatibility.md) · [许可与来源](notice.md)
+
 这份文档不是"照着敲命令"，而是把**为什么这么做**讲清楚，换一台设备也能照此流程走。
-本机具体命令见仓库根目录的 `scripts/`。
+本机具体命令见仓库根目录的 [`scripts/`](../../scripts/)。下文提到脚本路径时，均以仓库（或完整包解压后的）根目录为起点。
+
+> [!NOTE]
+> [`scripts/build-kernel.sh`](../../scripts/build-kernel.sh) 是**原始构建环境的记录**，不是一键即用的通用安装器：它默认使用 `/mnt/d/tb371fc-droidspaces` 下的源码压缩包、boot 备份与固件目录，并依赖上游树里的 `tb371fc/config-v2.2.txt`。用之前请按你自己的目录调整 `ROOT`、`BASE_BOOT`、`SRC_TARBALL`、`FW_SRC` 等变量。它构建的是内核与 variant D；v1.1 的 APatch 镜像还需要按 [迁移记录](apatch-migration.md) 用 `kptools` 把 KernelPatch 与**原厂 ramdisk** 打包。最终出货配置是 [`configs/config-penoff.txt`](../../configs/config-penoff.txt)，其中的 `CONFIG_EXTRA_FIRMWARE_DIR` 也要改成你自己的固件目录。
 
 ---
 
@@ -100,14 +105,15 @@ adb logcat -b all -d | grep -E "Vendor interface is incompatible|fingerprint is 
 ## 7. 打包：只换 kernel，其余逐字节保留
 
 boot header v2 + 4K 页：header 之后依次是 kernel、ramdisk、second，然后是高通追加的
-DTB 尾巴。用 `scripts/repack-boot.py`（或自己写 30 行）以**设备自己的 boot.img** 为基底，
+DTB 尾巴。用 [`scripts/repack-boot.py`](../../scripts/repack-boot.py)（或自己写 30 行）以**设备自己的 boot.img** 为基底，
 只替换 kernel，保留：
 
 - header 其余字段、cmdline、id
-- ramdisk（**已 Magisk 补丁的 ramdisk 必须保留**，否则丢 root）
+- ramdisk（**保留与你所用 Root 路线匹配的 ramdisk**：v1.1 APatch 内置镜像使用原厂 ramdisk，
+  v1.0 legacy 的 Magisk 镜像使用已打 Magisk 补丁的 ramdisk；丢错就丢 Root）
 - DTB 表（换了 DTB 可能直接不开机）
 
-打包后做结构化 diff（`scripts/diff-boot.py`），确认只有 `kernel_size` 与 kernel 变了。
+打包后做结构化 diff（[`scripts/diff-boot.py`](../../scripts/diff-boot.py)），确认只有 `kernel_size` 与 kernel 变了。
 
 ## 8. 刷写前的四道闸门
 
@@ -148,4 +154,4 @@ droidspaces stop --name=test
 
 本机案例：手写笔反复重连 + 无法息屏 → `unbind ctn730` 后息屏立刻恢复 →
 定位为社区树逆向重建的 ctn730 状态机回归 → 关闭该驱动（保留书写通路）。
-完整记录见 `INCIDENT-pen-suspend.md`。
+完整记录见[手写笔反复重连与息屏事故](../troubleshooting/pen-suspend.md)。

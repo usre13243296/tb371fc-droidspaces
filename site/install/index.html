@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TB371FC 安装指南｜Droidspaces 内核 v1.1 APatch 刷写与回滚</title>
+  <meta name="description" content="小新 Pad Pro 12.7 2023（TB371FC）Droidspaces 内核安装教程：预检、备份、刷入 APatch 镜像、APatch 11307 初始化、授权、回读校验与回滚。适用于 ZUI 16.0.474。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#07101c">
+  <link rel="canonical" href="https://usre13243296.github.io/tb371fc-droidspaces/install/">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="TB371FC Droidspaces">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="TB371FC 安装指南｜Droidspaces 内核 v1.1 APatch 刷写与回滚">
+  <meta property="og:description" content="从预检、备份到刷入、回读校验与回滚：小新 Pad Pro 12.7 2023 的 Droidspaces 内核完整安装步骤。">
+  <meta property="og:url" content="https://usre13243296.github.io/tb371fc-droidspaces/install/">
+  <meta property="og:image" content="https://usre13243296.github.io/tb371fc-droidspaces/assets/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TB371FC 安装指南｜Droidspaces 内核 v1.1 APatch">
+  <meta name="twitter:description" content="预检、备份、刷入、APatch 初始化、校验与回滚。">
+  <meta name="twitter:image" content="https://usre13243296.github.io/tb371fc-droidspaces/assets/og-cover.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "HowTo",
+        "@id": "https://usre13243296.github.io/tb371fc-droidspaces/install/#howto",
+        "name": "安装 TB371FC Droidspaces 内核（v1.1 / APatch）",
+        "description": "在 Lenovo TB371FC、ZUI 16.0.474、已解锁 bootloader 的设备上，预检、备份 boot_b、刷入 APatch 镜像、初始化 Root 并验证或回滚。",
+        "inLanguage": "zh-CN",
+        "totalTime": "PT20M",
+        "image": "https://usre13243296.github.io/tb371fc-droidspaces/assets/og-cover.png",
+        "tool": [
+          {"@type": "HowToTool", "name": "Windows 电脑，安装 adb 与 fastboot"},
+          {"@type": "HowToTool", "name": "Lenovo TB371FC（ZUI 16.0.474，已解锁 bootloader）"},
+          {"@type": "HowToTool", "name": "tb371fc-droidspaces-v1.1.zip 完整包"}
+        ],
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "下载并解压完整包",
+            "text": "从 GitHub Release v1.1 下载 tb371fc-droidspaces-v1.1.zip，解压后确认 images、scripts、docs 目录齐全，并从解压根目录运行命令。",
+            "url": "https://usre13243296.github.io/tb371fc-droidspaces/install/#step-1"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "运行只读预检",
+            "text": "运行 scripts/check-device.ps1，核对 TB371FC 型号、ZUI 16.0.474、4096 页、已解锁 bootloader 与推荐镜像 SHA-256；任何 FAIL 都停止。",
+            "url": "https://usre13243296.github.io/tb371fc-droidspaces/install/#step-2"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "备份 boot 相关分区",
+            "text": "有 Root 时运行 scripts/backup-boot.ps1，确保 boot_b、boot_a、dtbo_b、vbmeta_b 四项哈希核对全部通过，并保留 backup 目录。",
+            "url": "https://usre13243296.github.io/tb371fc-droidspaces/install/#step-3"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 4,
+            "name": "刷入推荐的 APatch 镜像",
+            "text": "运行 scripts/flash-boot.ps1，默认将 boot-APatch-4.19.325.img 写入 boot_b，重启后回读设备分区哈希，确认与镜像一致。",
+            "url": "https://usre13243296.github.io/tb371fc-droidspaces/install/#step-4"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 5,
+            "name": "初始化 APatch 并授权 Anland",
+            "text": "安装 APatch 11307，输入初始超级密钥 droidspaces123，安装系统补丁到 Full，立刻修改超级密钥；把 scripts/apatch-anland-setup.sh 推到设备并执行，然后重启。",
+            "url": "https://usre13243296.github.io/tb371fc-droidspaces/install/#step-5"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 6,
+            "name": "验证或使用备份回滚",
+            "text": "检查 uname -r 为 4.19.325-perf+、SELinux 为 Enforcing、droidspaces check 的 MUST HAVE 全过。若异常，运行 scripts/restore-boot.ps1 刷回最新的 boot_b 备份。",
+            "url": "https://usre13243296.github.io/tb371fc-droidspaces/install/#step-6"
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "首页", "item": "https://usre13243296.github.io/tb371fc-droidspaces/"},
+          {"@type": "ListItem", "position": 2, "name": "安装与刷写", "item": "https://usre13243296.github.io/tb371fc-droidspaces/install/"}
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="TB371FC Droidspaces 首页">
+        <span class="brand-mark" aria-hidden="true">T3</span>
+        TB371FC <small>/ Droidspaces</small>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../index.html">首页</a>
+        <a href="index.html" aria-current="page">安装</a>
+        <a href="../root/">Root</a>
+        <a href="../compatibility/">兼容性</a>
+        <a href="../troubleshooting/">排障</a>
+        <a href="../en/" lang="en">English</a>
+        <a class="nav-repo" href="https://github.com/usre13243296/tb371fc-droidspaces" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container narrow">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <ol>
+          <li><a href="../index.html">首页</a></li>
+          <li aria-current="page">安装与刷写</li>
+        </ol>
+      </nav>
+      <header class="page-header">
+        <span class="eyebrow">Install · v1.1 · APatch 推荐</span>
+        <h1>安装 TB371FC Droidspaces 内核</h1>
+        <p class="lead">面向 Lenovo TB371FC（小新 Pad Pro 12.7 2023，SM8250）和 ZUI 16.0.474 的完整刷写路径：预检、备份、刷入 APatch 镜像、初始化 Root、验证或回滚。</p>
+        <p class="meta">最近更新 2026-12-16 · 阅读约 8 分钟 · 操作前请完整读完警告与“开始之前”</p>
+      </header>
+    </div>
+
+    <div class="container narrow article">
+      <div class="notice warning">
+        <p><strong>只支持 TB371FC + ZUI 16.0.474。</strong> 完整版本串必须是 <code>TB371FC_CN_OPEN_USER_Q00028.1_U_ZUI_16.0.474_ST_241129</code>，并满足 4K 页、已解锁 bootloader、槽位 <code>_b</code>。其它机型或固件不要刷。</p>
+        <p>刷写只写 <code>boot_b</code>，不主动清数据；但<strong>解锁 bootloader 会清空全部数据</strong>。本机不支持 <code>fastboot boot</code> 临时试启动，因此备份是主要退路。</p>
+      </div>
+
+      <section aria-labelledby="before">
+        <h2 id="before">开始之前</h2>
+        <ul class="checklist">
+          <li>Windows 已安装 <code>adb</code> 和 <code>fastboot</code>，USB 连接正常，<code>adb devices</code> 显示 <code>device</code>。</li>
+          <li>固件为 ZUI 16.0.474，bootloader 已解锁，当前槽位 <code>_b</code>；最近没有尚未重新验证的 OTA。</li>
+          <li>已下载 <a href="https://github.com/usre13243296/tb371fc-droidspaces/releases/download/v1.1/tb371fc-droidspaces-v1.1.zip" rel="noopener"><code>tb371fc-droidspaces-v1.1.zip</code></a> 并解压。命令都从<strong>解压后的根目录</strong>运行，那里应有 <code>images/</code>、<code>scripts/</code>、<code>docs/</code>。</li>
+          <li>已有 Root：可以直接备份后刷。刚解锁且没有任何 Root：<code>su</code> 备份不可用，请先看 <a href="../root/#first-install">Root 指南的首次安装说明</a>，并确认固件完全一致。</li>
+          <li>个人照片、微信等数据已另行备份；知道怎么用 <code>scripts/restore-boot.ps1</code> 回滚。</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="downloads">
+        <h2 id="downloads">下载哪个文件？</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>资产（Release v1.1）</th><th>给谁用</th><th>SHA-256</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><a href="https://github.com/usre13243296/tb371fc-droidspaces/releases/download/v1.1/tb371fc-droidspaces-v1.1.zip" rel="noopener"><code>tb371fc-droidspaces-v1.1.zip</code></a></td>
+                <td><strong>推荐给新手</strong>：完整包，含镜像、脚本、文档与 APatch 管理器</td>
+                <td class="hash">7a25f20f20d8f945e9360844bd81e82a82d6c9864ecd9241067e9e856d0be3b5</td>
+              </tr>
+              <tr>
+                <td><a href="https://github.com/usre13243296/tb371fc-droidspaces/releases/download/v1.1/boot-APatch-4.19.325.img" rel="noopener"><code>boot-APatch-4.19.325.img</code></a></td>
+                <td><strong>推荐镜像</strong>：适配内核 + 原厂 ramdisk + KernelPatch 0.14.0</td>
+                <td class="hash">16f8aa0f92aac81d27a3e39d6b65afe0f05574e6f75409bc4bdc7c7c61bd24e0</td>
+              </tr>
+              <tr>
+                <td><a href="https://github.com/usre13243296/tb371fc-droidspaces/releases/download/v1.1/boot-pure-4.19.325.img" rel="noopener"><code>boot-pure-4.19.325.img</code></a></td>
+                <td>想用自己的超级密钥，自行用 APatch 修补</td>
+                <td class="hash">33e9684d18cd16e082bdea9ff01a921cd6d49bd0cbf18f5080f965788da67486</td>
+              </tr>
+              <tr>
+                <td><a href="https://github.com/usre13243296/tb371fc-droidspaces/releases/download/v1.1/APatch-11307.apk" rel="noopener"><code>APatch-11307.apk</code></a></td>
+                <td>APatch 11307 管理器</td>
+                <td class="hash">ebe74d0c404d438bae4a3195708463ec70e9e4e54450b51a991cc9e735e57be5</td>
+              </tr>
+              <tr>
+                <td><a href="https://github.com/usre13243296/tb371fc-droidspaces/releases/download/v1.0/boot-nopen-variantD.img" rel="noopener"><code>boot-nopen-variantD.img</code> <span class="pill">v1.0 legacy</span></a></td>
+                <td>明确要继续用 Magisk 27 的人</td>
+                <td class="hash">db159369cfc0e44a7f3cb635fc92b88c08191bb0f0510675a774c83361761bf9</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small-note">Git 仓库不存放大镜像；请在 <a href="https://github.com/usre13243296/tb371fc-droidspaces/releases/tag/v1.1" rel="noopener">Releases v1.1</a> 下载，并核对哈希。只下载单个镜像时，把它放进 <code>images\</code>，或用脚本的 <code>-Image</code> 参数指向实际路径。</p>
+      </section>
+
+      <section aria-labelledby="steps">
+        <h2 id="steps">完整操作流程（Windows）</h2>
+        <ol class="steps">
+          <li class="step" id="step-1">
+            <h3>解压完整包，进入根目录</h3>
+            <p>从 <a href="https://github.com/usre13243296/tb371fc-droidspaces/releases/tag/v1.1" rel="noopener">v1.1 Release</a> 下载并解压完整包。确认解压目录里能看到 <code>images\boot-APatch-4.19.325.img</code> 与 <code>scripts\check-device.ps1</code>。下面所有命令都在这个根目录运行。</p>
+            <p class="goal">成功标准：文件结构齐全；如果手动下载单文件，已把镜像放入 <code>images\</code>。</p>
+          </li>
+          <li class="step" id="step-2">
+            <h3>只读预检（不会写入设备）</h3>
+            <pre><code>powershell -ExecutionPolicy Bypass -File .\scripts\check-device.ps1</code></pre>
+            <p>脚本核对型号、固件、槽位、解锁状态、4096 页大小、<code>boot_b</code> 大小，以及推荐镜像的 SHA-256。要检查别的镜像，加 <code>-Image .\images\boot-pure-4.19.325.img</code>。</p>
+            <p class="goal">成功标准：结尾显示“预检通过”，没有 <code>[FAIL]</code>。任何 [FAIL] 都停止；不要用“先刷试试看”赌能开机。</p>
+          </li>
+          <li class="step" id="step-3">
+            <h3>备份 boot 相关分区（已有 Root 必须做）</h3>
+            <pre><code>powershell -ExecutionPolicy Bypass -File .\scripts\backup-boot.ps1</code></pre>
+            <p>脚本备份 <code>boot_b</code>、<code>boot_a</code>、<code>dtbo_b</code>、<code>vbmeta_b</code> 到 <code>backup\&lt;时间&gt;\</code>，并自动核对设备端和电脑端 SHA-256。</p>
+            <p class="goal">成功标准：四项全部 <code>[ OK ]</code>，显示“备份完成并已校验”。保留整个 <code>backup\</code> 目录。</p>
+            <div class="notice"><p><strong>刚解锁、还没有 Root？</strong> <code>su</code> 不可用时无法在设备内备份。请先读 <a href="../root/#first-install">Root 指南的首次安装说明</a>，确认固件完全匹配后刷 APatch 镜像取得 Root，开机后第一时间备份。</p></div>
+          </li>
+          <li class="step" id="step-4">
+            <h3>刷入推荐的 APatch 镜像</h3>
+            <pre><code>powershell -ExecutionPolicy Bypass -File .\scripts\flash-boot.ps1</code></pre>
+            <p>脚本默认使用 <code>images\boot-APatch-4.19.325.img</code> 和它的 SHA-256；按文件名自动匹配 APatch、pure、legacy Magisk 三个已知镜像的哈希。随后重启到 bootloader、只写 <code>boot_b</code>、重启并等待开机，最后从设备回读哈希。</p>
+            <p class="goal">成功标准：约 45 秒后显示“回读校验通过”。若失败或无法开机，立即执行第 6 步回滚。</p>
+            <details>
+              <summary><span>手工 fastboot 命令</span></summary>
+              <pre><code>adb reboot bootloader
+fastboot devices
+fastboot flash boot_b .\images\boot-APatch-4.19.325.img
+fastboot reboot</code></pre>
+              <p>手工刷也要先自行用 <code>Get-FileHash -Algorithm SHA256</code> 核对镜像。不要刷 <code>dtbo</code>、<code>vbmeta</code>，不要用 <code>fastboot boot</code>，也不要重新锁 bootloader。Linux / macOS 命令相同，把反斜杠改成正斜杠即可。</p>
+            </details>
+          </li>
+          <li class="step" id="step-5">
+            <h3>安装 APatch、修改初始密钥、授权 Anland</h3>
+            <p>开机后安装 <a href="https://github.com/usre13243296/tb371fc-droidspaces/releases/download/v1.1/APatch-11307.apk" rel="noopener">APatch 11307</a>（完整包中可先 <code>Get-ChildItem -Recurse -Filter APatch-11307.apk</code> 找实际路径），然后：</p>
+            <pre><code>adb install .\APatch-11307.apk</code></pre>
+            <ol>
+              <li>打开 APatch，输入初始超级密钥 <code>droidspaces123</code>；</li>
+              <li>确认“内核补丁”显示工作中（0.14.0 / 11307 / Full）；若“系统补丁”未安装，点安装等它变成 Full；</li>
+              <li><strong>立刻修改超级密钥</strong>：APatch 设置 → 超级密钥 → 改成只有你知道的强密钥；</li>
+              <li>执行授权脚本并重启：</li>
+            </ol>
+            <pre><code>adb push .\scripts\apatch-anland-setup.sh /data/local/tmp/
+adb shell "su -c 'sh /data/local/tmp/apatch-anland-setup.sh'"
+adb reboot</code></pre>
+            <div class="notice important"><p><strong>授权脚本会覆盖整个 <code>/data/adb/ap/package_config</code>。</strong> 之前授权过别的 App 的话，先备份该文件，脚本执行后再把旧条目合并回来。命令与细节见 <a href="../root/#grant">Root 指南 3.3 节</a>。</p></div>
+          </li>
+          <li class="step" id="step-6">
+            <h3>验证，或立即回滚</h3>
+            <p>重启后先做只读检查：</p>
+            <pre><code>adb shell uname -r
+adb shell "su -c 'id; getenforce'"
+adb shell "su -c 'droidspaces check'"</code></pre>
+            <ul class="checklist">
+              <li><code>uname -r</code> 为 <code>4.19.325-perf+</code>；</li>
+              <li><code>su -c id</code> 显示 uid=0，<code>getenforce</code> 为 <code>Enforcing</code>；</li>
+              <li><code>droidspaces check</code> 的 <code>[MUST HAVE]</code> 全过（New mount API、IPv6 NAT 为 ✗ 属已知限制）；</li>
+              <li>打开 Droidspaces 启动已有容器，从 Anland 打开桌面，无反复 Root 弹窗。</li>
+            </ul>
+            <p>如果异常，运行：</p>
+            <pre><code>powershell -ExecutionPolicy Bypass -File .\scripts\restore-boot.ps1</code></pre>
+            <p>它默认刷回 <code>backup\</code> 下最新的 <code>boot_b.img</code>；也可以加 <code>-Image .\backup\时间\boot_b.img</code> 指定。若 <code>boot_b</code> 完全无法启动，在 bootloader 中尝试 <code>fastboot --set-active=a</code> 切到另一槽，或重刷备份。<strong>不要重新锁 BL。</strong></p>
+          </li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="problems">
+        <h2 id="problems">安装常见问题</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>现象</th><th>处理</th></tr></thead>
+            <tbody>
+              <tr><td>预检报固件/型号不符</td><td>停止。本包只用于 TB371FC + ZUI 16.0.474，不要改脚本绕过。</td></tr>
+              <tr><td>没有 root，备份失败或无法回读</td><td>已有 Root 先修复它；刚解锁无 Root 先读 <a href="../root/#first-install">首次安装说明</a>。回读校验需要 <code>su</code>。</td></tr>
+              <tr><td>APatch 要超级密钥 / 显示未安装</td><td>确认已刷推荐 APatch 镜像、管理器是 11307；初始密钥 <code>droidspaces123</code>，装完立刻修改。</td></tr>
+              <tr><td>Anland 报 <code>Socket Not Found</code> 或反复要 Root</td><td>确认授权脚本执行过且重启；<code>sctx</code> 必须是 <code>u:r:magisk:s0</code>，并装上 socket 规则模块。</td></tr>
+              <tr><td>日志出现 <code>module_layout</code> 警告</td><td>驱动全内建，旧 vendor 模块不再加载，属预期；如果硬件真的不可用，再按 FAQ 收集日志。</td></tr>
+              <tr><td>容器内 <code>ping</code> 不通</td><td>先在容器内启动 DHCP，例如 Alpine：<code>udhcpc -i eth0</code>，再看 <code>ip -4 addr</code> 是否拿到地址。</td></tr>
+              <tr><td>Chrome 视频绿屏，或 Dolphin 右键卡 1–2 分钟</td><td>分别看<a href="../troubleshooting/#video">视频修复</a>与<a href="../troubleshooting/#dolphin">桌面右键修复</a>，不要先关 SELinux。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><a href="../troubleshooting/">打开完整故障排查 →</a> · <a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/getting-started/faq.md" rel="noopener">GitHub 完整 FAQ</a></p>
+      </section>
+
+      <section aria-labelledby="legacy">
+        <h2 id="legacy">Legacy：明确想继续用 Magisk 27</h2>
+        <p>只有需要继续用 Magisk 时才选 v1.0 的 <code>boot-nopen-variantD.img</code>。它使用同一适配内核和 Magisk 27 ramdisk；需要自己从 Magisk 官方发布页获取 Magisk 27 App。Anland 还需要单独的 socket 规则模块。</p>
+        <pre><code>powershell -ExecutionPolicy Bypass -File .\scripts\check-device.ps1 -Image .\images\boot-nopen-variantD.img
+# 备份成功后：
+powershell -ExecutionPolicy Bypass -File .\scripts\flash-boot.ps1 -Image .\images\boot-nopen-variantD.img</code></pre>
+        <p>确认刷完的 Root 是 <code>adb shell "su -c 'magisk -V'"</code>（期望 27000）。完整背景见 <a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/reference/apatch-migration.md" rel="noopener">Root 迁移记录</a>。</p>
+      </section>
+
+      <div class="related">
+        <h2>下一步</h2>
+        <ul>
+          <li><a href="../root/">APatch 初始化、授权与自备密钥 →</a></li>
+          <li><a href="../compatibility/">兼容性与验证矩阵 →</a></li>
+          <li><a href="../troubleshooting/">故障排查 →</a></li>
+          <li><a href="https://github.com/usre13243296/tb371fc-droidspaces/blob/main/docs/getting-started/install.md" rel="noopener">GitHub 原文与更多命令 →</a></li>
+        </ul>
+      </div>
+
+      <p class="small-note" style="margin-top:1.5rem">本文与仓库 <a href="https://github.com/usre13243296/tb371fc-droidspaces" rel="noopener">usre13243296/tb371fc-droidspaces</a> 的安装指南同步。社区非官方项目；刷机风险自负。最近更新：2026-12-16。</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p><strong>TB371FC Droidspaces Kernel</strong> · 社区非官方项目，与 Lenovo、Qualcomm、Droidspaces、APatch 无隶属关系。</p>
+        <p>仅适用于 Lenovo TB371FC + ZUI 16.0.474。刷机有风险，请先备份并核对 SHA-256。</p>
+      </div>
+      <nav aria-label="页脚">
+        <a href="../index.html">首页</a>
+        <a href="../root/">Root</a>
+        <a href="../compatibility/">兼容性</a>
+        <a href="../troubleshooting/">排障</a>
+        <a href="../en/" lang="en">English</a>
+        <a href="https://github.com/usre13243296/tb371fc-droidspaces/releases/tag/v1.1" rel="noopener">Releases</a>
+        <a href="../llms.txt">llms.txt</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

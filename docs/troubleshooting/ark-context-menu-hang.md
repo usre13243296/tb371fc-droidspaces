@@ -1,5 +1,7 @@
 # 事故记录：Dolphin 右键菜单卡死 1–2 分钟（Ark / Kerfuffle / QProcess）
 
+[← 返回 README](../../README.md) · [FAQ](../getting-started/faq.md) · [兼容性](../reference/compatibility.md)
+
 日期：2026-12-15
 环境：TB371FC（ZUI 16.0.474 / Android 14），内核 `4.19.325-perf+`（Droidspaces 适配版），
 Debian 13 trixie，Plasma 6.3.6（Wayland / Anland），Qt 6.8.2，Ark `4:25.04.3-1`，
@@ -97,7 +99,7 @@ compressfileitemaction.so / extractfileitemaction.so
 - 补丁（8 字节）：`00 00 80 52 c0 03 5f d6`（`mov w0, #0; ret`）
 - 原文件 SHA-256：`9ce3342b25b70a61d0d6b2f5356ea176de129623a2af0aa5a25c63eb2cb0e07a`
 
-脚本：**[scripts/tb371fc-fix-ark-lzo.py](../scripts/tb371fc-fix-ark-lzo.py)**
+脚本：**[scripts/tb371fc-fix-ark-lzo.py](../../scripts/tb371fc-fix-ark-lzo.py)**
 
 ```bash
 # 在 Debian 容器内以 root 运行
@@ -139,7 +141,7 @@ sha256  : 3d22ad59d8728c0b0dca6d035ba132ccb75c6a8bbb17f6788cfd97cce27e3bd5
 - 修改系统库后 `dpkg -V` 会报告 `libkerfuffle` 校验差异，属预期。
 - APT 升级若覆盖了 `libkerfuffle.so.25.04.3`：重新运行脚本即可——同版本会重新打补丁；
   如果 Ark 升到新版本，脚本会因 SHA 不匹配而拒绝，需要重新定位函数偏移并更新脚本常量
-  （方法见 [DEBUG-METHODOLOGY.md](DEBUG-METHODOLOGY.md)）。
+  （方法见 [桌面卡死调试方法论](../methodology/debug-desktop.md)）。
 - 调试期间临时用过的 Dolphin service menu 替代方案已移除；不需要绕开 Ark 的功能。
 - 旧版（只禁用插件）不再作为推荐做法。
 
@@ -157,4 +159,4 @@ gdb -q -batch -ex "info functions libarchiveHasLzo" \
 ldd /usr/lib/aarch64-linux-gnu/libarchive.so.13 | grep -i lzo || echo "no liblzo"
 ```
 
-完整的分层定位方法见 [DEBUG-METHODOLOGY.md](DEBUG-METHODOLOGY.md)。
+完整的分层定位方法见 [桌面卡死调试方法论](../methodology/debug-desktop.md)。
