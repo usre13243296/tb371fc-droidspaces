@@ -1,0 +1,32 @@
+diff --git a/vaapi-driver/src/v4l2_backend.c b/vaapi-driver/src/v4l2_backend.c
+index 265c59a..c133337 100644
+--- a/vaapi-driver/src/v4l2_backend.c
++++ b/vaapi-driver/src/v4l2_backend.c
+@@ -886,7 +886,12 @@ static int setup_capture(struct dmd_v4l2_dec *d)
+      * VENUS_Y_STRIDE 宏），所以合法 stride 一定落在
+      * [align(w,128), align(w,128)+128) 内。超出就是残留值，按对齐规则重算。 */
+     if (bpp2 == 1) {
+-        int want_stride = (d->w + 127) & ~127;
++        /* TB371FC / kernel 4.19 kona: 64-bit NV12_STRIDE_ALIGNMENT is 512,
++         * not the 128 assumed by this driver (see msm_media_info.h
++         * VENUS_Y_STRIDE / __BITS_PER_LONG == 64).  For 1280-wide output the
++         * driver's real stride is 1536; lowering it to 1280 shifts every row.
++         * Local diagnostic patch: align to 512 so a valid stride is kept. */
++        int want_stride = (d->w + 511) & ~511;
+         if (d->stride > want_stride) {
+             V4L2_LOG("CAPTURE stride 残留 %d（宽 %d 应为 %d），已纠正",
+                      d->stride, d->w, want_stride);
+@@ -917,8 +922,11 @@ static int setup_capture(struct dmd_v4l2_dec *d)
+      * 所以要按 msm_vidc 的 32 行对齐规则自己补齐，再用 sizeimage 校验。 */
+     d->slice_height = (int)f.fmt.pix_mp.height;
+     if (d->slice_height < d->h) d->slice_height = d->h;
+-    /* msm_vidc 的 CAPTURE 高度按 32 对齐（1080→1088，720→736，2160→2176）。 */
+-    int aligned = (d->slice_height + 31) & ~31;
++    /* TB371FC / 4.19 kona: 64-bit NV12_SCANLINE_ALIGNMENT is 512
++     * (VENUS_Y_SCANLINES), so the real slice pitch for 720 is 1024, not 736.
++     * The driver's sizeimage (e.g. 1536*1024*3/2 = 2359296) confirms this. */
++    int slice_align = (bpp2 == 1) ? 512 : 32;
++    int aligned = (d->slice_height + slice_align - 1) & ~(slice_align - 1);
+     if (d->stride > 0 && d->cap_size > 0) {
+         /* sizeimage 能容纳的最大 slice_height（含对齐余量，故向下取）。 */
+         int fit = (int)((size_t)d->cap_size * 2u / (size_t)(d->stride * 3));

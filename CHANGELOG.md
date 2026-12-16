@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-16 — 视频修复：Chrome/VA-API 绿屏花屏（NV12 几何）
+
+- 定位：DroidSpaces Media Decode 0.5.1+d6b16e56 的 VA 驱动假设 stride 按 128、slice_height 按 32 对齐，
+  把本机 64 位 Kona 4.19 内核 `msm_media_info.h` 的 512 对齐 NV12 几何改错
+  （720p：`1536/1024` → `1280/736`；1080p：`2048/1536` → `1920/1088`）。
+  证据：`sizeimage=2359296` 正好是 `1536×1024×3/2`；修复前 FFmpeg 软/硬解 MD5 不等，硬解首帧绿紫条。
+- 修复：把 `vaapi-driver/src/v4l2_backend.c` 的 stride/slice 对齐改为 512（仅 8bit NV12），重新编
+  `msm_drm_drv_video.so`；不改内核、不改 Anland。修复后多分辨率/码流软硬解 MD5 全等（含 1080p、4K、HEVC、VP9）。
+- 新增 `INCIDENT-video-green-screen.md`、`VIDEO-VAAPI-METHODOLOGY.md`、
+  `patches/vaapi-kona-512-stride-slice.patch`、`scripts/video-vaapi-selftest.sh`、
+  `scripts/tb371fc-fix-vaapi-stride.sh`。
+
 ## 2026-12-15 — 桌面修复：Dolphin / Ark 右键卡死
 
 - 定位：Dolphin 右键加载 Ark 的 compress/extract KFileItemAction 插件，触发

@@ -3,6 +3,9 @@
 > 适用场景：Android 平板/手机上的 Droidspaces / 容器 Linux 桌面（Anland、Wayland/X11、KDE 等），
 > 表现为右键无反应、菜单卡顿、窗口假死、光标转圈。以本仓库 2026-12-15 的
 > “Dolphin 右键卡 1–2 分钟 → Ark `libarchiveHasLzo()`”事故为样例。
+>
+> 视频硬解绿屏/花屏的 NV12 几何定位另见 [VIDEO-VAAPI-METHODOLOGY.md](VIDEO-VAAPI-METHODOLOGY.md)
+> 与 [INCIDENT-video-green-screen.md](INCIDENT-video-green-screen.md)。
 
 ## 0. 原则
 

@@ -50,6 +50,8 @@ Lenovo 小新 Pad Pro 12.7 (TB371FC / SM8250 / kona) 的 **4.19.325 内核 + Lin
 | [COMPATIBILITY.md](COMPATIBILITY.md) | 设备/固件范围、已验证/未验证 |
 | [INCIDENT-pen-suspend.md](INCIDENT-pen-suspend.md) | 手写笔反复重连 + 无法息屏 的定位与取舍 |
 | [INCIDENT-ark-context-menu-hang.md](INCIDENT-ark-context-menu-hang.md) | Dolphin 右键卡死 1–2 分钟：Ark / Kerfuffle / QProcess 根因与修复 |
+| [INCIDENT-video-green-screen.md](INCIDENT-video-green-screen.md) | 2026-12-16：Chrome/VA-API 视频绿屏花屏 — DroidSpaces VA 驱动 NV12 几何根因与修复 |
+| [VIDEO-VAAPI-METHODOLOGY.md](VIDEO-VAAPI-METHODOLOGY.md) | 方法论：用 `sizeimage` 验算 stride/slice、用软/硬解 MD5 定层 |
 | [DEBUG-METHODOLOGY.md](DEBUG-METHODOLOGY.md) | 容器 Linux 桌面“右键/菜单卡死”的分层定位方法论 |
 | [NOTICE.md](NOTICE.md) | 许可、来源、GPL 合规 |
 | [POST.md](POST.md) | 可直接发布的正文（旧版，发布 v1.1 时可参考） |
@@ -68,6 +70,28 @@ python3 scripts/tb371fc-fix-ark-lzo.py status
 python3 scripts/tb371fc-fix-ark-lzo.py apply
 pkill -x dolphin
 ```
+
+## 视频播放绿屏 / 紫条 / 花屏（Chrome + DroidSpaces VA-API）
+
+Chrome 在 Debian 容器的 Anland 桌面上播视频时，若软解正常、硬解绿屏/紫条，先别怀疑 Anland 或改过的内核。
+2026-12-16 的 TB371FC 案例：DroidSpaces Media Decode 0.5.1 的 `msm_drm_drv_video.so` 把 64 位 Kona
+内核的 NV12 几何按 128/32 对齐“纠正”了（真实为 512 对齐：720p stride 1536/slice 1024，而不是 1280/736），
+导致每行错位。用 V4L2 journal 的 `sizeimage` 与 FFmpeg 软/硬解 MD5 可以当场验算。
+
+- 根因、证据与修复：[INCIDENT-video-green-screen.md](INCIDENT-video-green-screen.md)
+- 可复用方法：[VIDEO-VAAPI-METHODOLOGY.md](VIDEO-VAAPI-METHODOLOGY.md)
+- 容器内自测（生成 testsrc2，比较软/硬解 MD5）：`bash scripts/video-vaapi-selftest.sh`
+- 应用/回滚补丁（需容器 root 与编译依赖）：
+
+```bash
+bash scripts/tb371fc-fix-vaapi-stride.sh status
+bash scripts/tb371fc-fix-vaapi-stride.sh apply
+# 重启 Chrome 或只重启其 GPU 进程，再跑：
+bash scripts/video-vaapi-selftest.sh
+```
+
+补丁：[patches/vaapi-kona-512-stride-slice.patch](patches/vaapi-kona-512-stride-slice.patch)。
+这是针对 4.19 Kona + DMD 0.5.1 的**本地**修复，通用改法应使用驱动返回的 `bytesperline`/`reserved[0]`。
 
 ## 已知取舍（务必看）
 
